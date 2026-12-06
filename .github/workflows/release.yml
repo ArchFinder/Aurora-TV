@@ -114,7 +114,7 @@ jobs:
           set +o pipefail
           yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses > /dev/null
           set -o pipefail
-          "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platforms;android-37"
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platforms;android-37.0"
 
       - name: Set up Gradle
         if: steps.meta.outputs.should_run == 'true'
