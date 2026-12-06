@@ -27,8 +27,8 @@ Aurora TV adapts [Aurora Store](https://gitlab.com/AuroraOSS/AuroraStore) for te
 - **10-Foot Play Store-Inspired TV Interface**
   - Minimalist top bar with expandable focus pills (`Search`, `Apps`, `Games`, `Account`) and clean 16:9 landscape app banners that zoom smoothly with ambient glow and metadata on D-pad focus.
   - Full-screen TV search (`Popular apps` rail + 4-column banner results), rich App Details pages, two-column **Account Hub** (`Updates`, `Downloads`, `On this device`, `Settings`), and 4-column `On this device` app management.
-- **Customizable Look & Themes**
-  - Switch between **Aurora TV**, **Google Play**, and **Jio** styles under **Settings → Customization → Styles** to customize colors, in-app branding, and launcher icons/banners.
+- **Customizable Look & Styles**
+  - Switch between themes under **Settings → Customization → Styles** — explore them for a hidden surprise that gives Aurora TV a whole new look, branding, and launcher appearance!
 - **Multi-Source App Catalogs**
   - **Google Play Store:** Anonymous token dispenser or personal Google account login, curated Essential OTT & TV rails, categories, ratings, changelogs, and updates.
   - **GitHub TV Apps:** Bundled and refreshable catalog (`github_catalog.json`) with release verification and direct APK installs/updates for open-source TV clients and launchers (such as TizenTube Cobalt, Elefin, Wholphin, Couch TV, Plume Launcher, Lounge Launcher, BitChord TV).
@@ -83,8 +83,8 @@ Aurora TV adapts [Aurora Store](https://gitlab.com/AuroraOSS/AuroraStore) for te
       <sub><strong>Account Hub</strong> — Two-column updates, downloads &amp; settings hub</sub>
     </td>
     <td align="center" width="50%">
-      <img src="screenshots/themes.png" alt="Styles &amp; Themes" width="100%" /><br />
-      <sub><strong>Themes</strong> — Switch styles in Customization for a different look</sub>
+      <img src="screenshots/spoof.png" alt="Spoof Manager" width="100%" /><br />
+      <sub><strong>Spoof Manager</strong> — Android TV device profiles</sub>
     </td>
   </tr>
 </table>
