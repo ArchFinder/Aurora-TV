@@ -111,7 +111,7 @@ jobs:
         with:
           node-version: '26'
 
-      - name: Accept Android SDK licenses & install Android 37 platform
+      - name: Accept Android SDK licenses & install Android 37.2 platform
         if: steps.meta.outputs.should_run == 'true'
         shell: bash
         run: |
@@ -120,7 +120,7 @@ jobs:
           set +o pipefail
           yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses > /dev/null
           set -o pipefail
-          "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platforms;android-37.0"
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platforms;android-37.2"
 
       - name: Set up Gradle
         if: steps.meta.outputs.should_run == 'true'

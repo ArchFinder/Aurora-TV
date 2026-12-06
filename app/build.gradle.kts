@@ -52,7 +52,7 @@ configure<ApplicationExtension> {
     namespace = "com.aurora.store"
     compileSdk {
         version = release(37) {
-            minorApiLevel = 0
+            minorApiLevel = 2
         }
     }
 
@@ -274,7 +274,7 @@ dependencies {
 
     "huaweiImplementation"(libs.huawei.hms.coreservice)
 
-    implementation("androidx.window:window:1.3.0")
+    implementation(libs.androidx.window)
 
     // LeakCanary disabled for TV build to prevent duplicate launcher icons and low-RAM ANRs
     // debugImplementation(libs.squareup.leakcanary.android)
