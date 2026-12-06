@@ -28,7 +28,7 @@ Aurora TV adapts [Aurora Store](https://gitlab.com/AuroraOSS/AuroraStore) for te
   - Minimalist top bar with expandable focus pills (`Search`, `Apps`, `Games`, `Account`) and clean 16:9 landscape app banners that zoom smoothly with ambient glow and metadata on D-pad focus.
   - Full-screen TV search (`Popular apps` rail + 4-column banner results), rich App Details pages, two-column **Account Hub** (`Updates`, `Downloads`, `On this device`, `Settings`), and 4-column `On this device` app management.
 - **Customizable Look & Styles**
-  - Switch between themes under **Settings → Customization → Styles** — explore them for a hidden surprise that gives Aurora TV a whole new look, branding, and launcher appearance!
+  - Switch between themes under **Settings → Customization → Styles** — explore them for a hidden surprise!
 - **Multi-Source App Catalogs**
   - **Google Play Store:** Anonymous token dispenser or personal Google account login, curated Essential OTT & TV rails, categories, ratings, changelogs, and updates.
   - **GitHub TV Apps:** Bundled and refreshable catalog (`github_catalog.json`) with release verification and direct APK installs/updates for open-source TV clients and launchers (such as TizenTube Cobalt, Elefin, Wholphin, Couch TV, Plume Launcher, Lounge Launcher, BitChord TV).
