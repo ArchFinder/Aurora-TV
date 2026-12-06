@@ -1,0 +1,150 @@
+name: Build & Release APK
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: 'Release tag name (leave blank to auto-increment patch tag, e.g. v1.1.1)'
+        required: false
+        default: ''
+        type: string
+      publish_release:
+        description: 'Publish a GitHub Release with the built APK'
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    name: Build Release APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Determine release version & scope
+        id: meta
+        shell: bash
+        run: |
+          set -euo pipefail
+          EVENT="${{ github.event_name }}"
+          REF_TYPE="${{ github.ref_type }}"
+          REF_NAME="${{ github.ref_name }}"
+          BEFORE="${{ github.event.before }}"
+          INPUT_TAG="${{ inputs.tag_name }}"
+          PUBLISH_INPUT="${{ inputs.publish_release }}"
+
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            PUBLISH="$PUBLISH_INPUT"
+          else
+            PUBLISH="true"
+          fi
+
+          SHOULD_RUN="true"
+
+          if [ "$EVENT" = "push" ] && [ "$REF_TYPE" = "branch" ]; then
+            EXISTING_TAG=$(git tag --points-at HEAD --list 'v*' | head -n 1 || true)
+            if [ -n "$EXISTING_TAG" ]; then
+              echo "HEAD already has tag $EXISTING_TAG; skipping branch release so the tag workflow handles it."
+              SHOULD_RUN="false"
+            elif [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] && git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
+              CHANGED_APP_FILES=$(git diff --name-only "$BEFORE" "$GITHUB_SHA" | grep -vE '(\.md$|^screenshots/|^fastlane/|^LICENSES/|^LICENSE$|^CHANGELOG$|^REUSE\.toml$|^\.gitlab/|^\.gitlab-ci\.yml$|^\.github/)' || true)
+              if [ -z "$CHANGED_APP_FILES" ]; then
+                echo "Only documentation, screenshots, or CI/metadata files changed; skipping release build."
+                SHOULD_RUN="false"
+              fi
+            fi
+          fi
+
+          if [ -n "$INPUT_TAG" ]; then
+            TAG="$INPUT_TAG"
+          elif [ "$REF_TYPE" = "tag" ]; then
+            TAG="$REF_NAME"
+          else
+            LATEST_TAG=$(git tag --list 'v*' --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1 || true)
+            if [ -z "$LATEST_TAG" ]; then
+              TAG="v1.0.0"
+            else
+              BASE="${LATEST_TAG#v}"
+              IFS='.' read -r MAJOR MINOR PATCH <<< "$BASE"
+              TAG="v${MAJOR}.${MINOR}.$((PATCH + 1))"
+            fi
+          fi
+
+          SHORT_SHA=$(git rev-parse --short HEAD)
+          if [ "$PUBLISH" = "false" ] && [ -z "$INPUT_TAG" ]; then
+            ARTIFACT_LABEL="ci-${SHORT_SHA}"
+          else
+            ARTIFACT_LABEL="$TAG"
+          fi
+
+          echo "should_run=$SHOULD_RUN" >> "$GITHUB_OUTPUT"
+          echo "publish=$PUBLISH" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "apk_name=Aurora-TV-${ARTIFACT_LABEL}.apk" >> "$GITHUB_OUTPUT"
+
+      - name: Set up JDK 21
+        if: steps.meta.outputs.should_run == 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Android SDK
+        if: steps.meta.outputs.should_run == 'true'
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle
+        if: steps.meta.outputs.should_run == 'true'
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build Vanilla Release APK
+        if: steps.meta.outputs.should_run == 'true'
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleVanillaRelease --no-daemon --stacktrace
+
+      - name: Package APK artifact
+        if: steps.meta.outputs.should_run == 'true'
+        run: |
+          APK_SRC="app/build/outputs/apk/vanilla/release/app-vanilla-release.apk"
+          APK_OUT="${{ steps.meta.outputs.apk_name }}"
+          cp "$APK_SRC" "$APK_OUT"
+          ls -lh "$APK_OUT"
+          sha256sum "$APK_OUT"
+
+      - name: Upload Release APK workflow artifact
+        if: steps.meta.outputs.should_run == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.meta.outputs.apk_name }}
+          path: ${{ steps.meta.outputs.apk_name }}
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: steps.meta.outputs.should_run == 'true' && steps.meta.outputs.publish == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: Aurora TV ${{ steps.meta.outputs.tag }}
+          generate_release_notes: true
+          make_latest: true
+          draft: false
+          prerelease: false
+          files: ${{ steps.meta.outputs.apk_name }}
