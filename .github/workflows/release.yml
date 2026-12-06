@@ -105,9 +105,16 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Set up Android SDK
+      - name: Accept Android SDK licenses & install Android 37 platform
         if: steps.meta.outputs.should_run == 'true'
-        uses: android-actions/setup-android@v3
+        shell: bash
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          SDKMANAGER=$(find "$SDK_ROOT/cmdline-tools" -name sdkmanager -type f | sort -V | tail -n 1)
+          set +o pipefail
+          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses > /dev/null
+          set -o pipefail
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platforms;android-37"
 
       - name: Set up Gradle
         if: steps.meta.outputs.should_run == 'true'
