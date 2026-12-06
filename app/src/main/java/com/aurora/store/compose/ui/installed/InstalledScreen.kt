@@ -7,15 +7,29 @@
 package com.aurora.store.compose.ui.installed
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -31,9 +45,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewWrapper
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.LoadState
@@ -49,12 +67,18 @@ import com.aurora.store.compose.composable.Placeholder
 import com.aurora.store.compose.composable.ScrollHint
 import com.aurora.store.compose.composable.TopAppBar
 import com.aurora.store.compose.composable.app.InstalledAppListItem
+import com.aurora.store.compose.composition.LocalUI
+import com.aurora.store.compose.composition.UI
 import com.aurora.store.compose.navigation.Destination
 import com.aurora.store.compose.preview.AppPreviewProvider
 import com.aurora.store.compose.preview.ThemePreviewProvider
+import com.aurora.store.compose.theme.CorusSpace
+import com.aurora.store.compose.theme.CorusType
 import com.aurora.store.compose.ui.commons.InstalledAppMeta
 import com.aurora.store.compose.ui.commons.SortFilterSheet
 import com.aurora.store.compose.ui.commons.SortFilterState
+import com.aurora.store.compose.ui.tv.PlayStoreBannerCard
+import com.aurora.store.compose.ui.tv.PlayStoreCircleIconButton
 import com.aurora.store.data.installer.AppInstaller
 import com.aurora.store.data.model.appSource
 import com.aurora.store.viewmodel.all.InstalledViewModel
@@ -113,8 +137,115 @@ private fun ScreenContent(
      */
     var initialLoad by rememberSaveable { mutableStateOf(true) }
     var sheetVisible by remember { mutableStateOf(false) }
+    val isTv = LocalUI.current == UI.TV
 
-    Scaffold(
+    if (isTv) {
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.background,
+            contentColor = MaterialTheme.colorScheme.onBackground
+        ) {
+            Column(modifier = Modifier.fillMaxSize()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        start = CorusSpace.PageMargin,
+                        end = CorusSpace.PageMargin,
+                        top = 28.dp,
+                        bottom = 14.dp
+                    ),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_apps),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.requiredSize(22.dp)
+                )
+                Spacer(modifier = Modifier.width(12.dp))
+                Text(
+                    text = "Manage apps and games",
+                    style = CorusType.HeadlineMd.copy(fontSize = 18.sp, fontWeight = FontWeight.W500),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = "  ›  ",
+                    style = CorusType.HeadlineMd.copy(fontSize = 18.sp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    text = "On this device",
+                    style = CorusType.HeadlineMd.copy(fontSize = 18.sp, fontWeight = FontWeight.W500),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(modifier = Modifier.weight(1f))
+                PlayStoreCircleIconButton(
+                    iconRes = R.drawable.ic_tune,
+                    contentDescription = stringResource(R.string.installed_sort_filter),
+                    size = 40.dp,
+                    iconSize = 18.dp,
+                    onClick = { sheetVisible = true }
+                )
+            }
+
+            when {
+                apps.loadState.refresh is LoadState.Loading && initialLoad -> {
+                    ContainedLoadingIndicator()
+                }
+
+                else -> {
+                    initialLoad = false
+                    if (apps.itemCount == 0) {
+                        Placeholder(
+                            painter = painterResource(R.drawable.ic_apps_outage),
+                            message = stringResource(R.string.no_apps_available)
+                        )
+                    } else {
+                        val gridState = rememberLazyGridState()
+                        LazyVerticalGrid(
+                            columns = GridCells.Fixed(4),
+                            state = gridState,
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(
+                                start = CorusSpace.PageMargin,
+                                end = CorusSpace.PageMargin,
+                                top = 12.dp,
+                                bottom = 40.dp
+                            ),
+                            horizontalArrangement = Arrangement.spacedBy(22.dp),
+                            verticalArrangement = Arrangement.spacedBy(26.dp)
+                        ) {
+                            items(
+                                count = apps.itemCount,
+                                key = apps.itemKey { it.packageName }
+                            ) { index ->
+                                apps[index]?.let { app ->
+                                    PlayStoreBannerCard(
+                                        app = app,
+                                        onClick = {
+                                            onNavigateTo(
+                                                Destination.AppDetails(
+                                                    packageName = app.packageName,
+                                                    source = app.appSource()
+                                                )
+                                            )
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            }
+        }
+    } else {
+        Scaffold(
         topBar = {
             if (selected.isEmpty()) {
                 TopAppBar(
@@ -240,6 +371,7 @@ private fun ScreenContent(
                 }
             }
         }
+    }
     }
 
     if (sheetVisible) {

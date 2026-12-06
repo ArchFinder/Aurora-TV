@@ -197,20 +197,35 @@ fun SplashScreen(
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    if (appStyle == AppStyle.JIO) {
-                        Image(
-                            painter = painterResource(R.drawable.ic_logo_jio_splash),
-                            contentDescription = null,
-                            modifier = Modifier.size(dimensionResource(R.dimen.icon_size_splash)),
-                            contentScale = ContentScale.Fit
-                        )
-                    } else {
-                        Image(
-                            painter = painterResource(R.drawable.ic_logo_alt),
-                            contentDescription = null,
-                            modifier = Modifier.size(dimensionResource(R.dimen.icon_size_splash)),
-                            contentScale = ContentScale.FillBounds
-                        )
+                    when (appStyle) {
+                        AppStyle.JIO -> {
+                            Image(
+                                painter = painterResource(R.drawable.ic_logo_jio_splash),
+                                contentDescription = null,
+                                modifier = Modifier.size(dimensionResource(R.dimen.icon_size_splash)),
+                                contentScale = ContentScale.Fit
+                            )
+                        }
+
+                        AppStyle.PLAY_STORE -> {
+                            Image(
+                                painter = painterResource(R.drawable.ic_logo_playstore_splash),
+                                contentDescription = null,
+                                modifier = Modifier
+                                    .size(116.dp)
+                                    .padding(bottom = 12.dp),
+                                contentScale = ContentScale.Fit
+                            )
+                        }
+
+                        AppStyle.AURORA_TV -> {
+                            Image(
+                                painter = painterResource(R.drawable.ic_logo_alt),
+                                contentDescription = null,
+                                modifier = Modifier.size(dimensionResource(R.dimen.icon_size_splash)),
+                                contentScale = ContentScale.FillBounds
+                            )
+                        }
                     }
                     Text(
                         text = stringResource(appStyle.appNameRes),

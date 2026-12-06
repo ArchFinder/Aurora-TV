@@ -15,14 +15,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import com.aurora.gplayapi.model.App
-import com.aurora.store.compose.composable.app.AppListItem
 import com.aurora.store.compose.theme.CorusSpace
 
 @Composable
 fun CorusTvAppGrid(
     apps: List<App>,
     modifier: Modifier = Modifier,
-    columns: Int = CorusTv.GridColumns,
+    columns: Int = 5,
     onAppClick: (App) -> Unit = {}
 ) {
     val distinctApps = remember(apps) { apps.distinctBy { it.packageName } }
@@ -45,9 +44,9 @@ fun CorusTvAppGrid(
             verticalArrangement = Arrangement.spacedBy(gap)
         ) {
             distinctApps.forEach { app ->
-                AppListItem(
-                    modifier = Modifier.width(cardWidth),
+                PlayStoreBannerCard(
                     app = app,
+                    modifier = Modifier.width(cardWidth),
                     onClick = { onAppClick(app) }
                 )
             }

@@ -27,12 +27,15 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import com.aurora.store.R
 import com.aurora.store.compose.preview.ThemePreviewProvider
+import com.aurora.store.util.AppStyle
+import com.aurora.store.util.LocalAppStyle
 
 /**
  * Composable to show Aurora Store's logo
  */
 @Composable
 fun Logo(modifier: Modifier = Modifier) {
+    val appStyle = LocalAppStyle.current
     Column(
         modifier = modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(
@@ -43,7 +46,13 @@ fun Logo(modifier: Modifier = Modifier) {
     ) {
         AsyncImage(
             model = ImageRequest.Builder(LocalContext.current)
-                .data(R.mipmap.ic_launcher)
+                .data(
+                    when (appStyle) {
+                        AppStyle.AURORA_TV -> R.mipmap.ic_launcher
+                        AppStyle.PLAY_STORE -> R.drawable.ic_logo_playstore_splash
+                        AppStyle.JIO -> appStyle.logoRes
+                    }
+                )
                 .build(),
             contentDescription = null,
             contentScale = ContentScale.Crop,
@@ -52,7 +61,7 @@ fun Logo(modifier: Modifier = Modifier) {
                 .clip(CircleShape)
         )
         Text(
-            text = stringResource(R.string.app_name),
+            text = stringResource(appStyle.appNameRes),
             style = MaterialTheme.typography.titleLarge,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis

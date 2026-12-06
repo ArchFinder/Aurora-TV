@@ -32,7 +32,9 @@ import com.aurora.store.compose.composable.VersionChangeText
 import com.aurora.store.compose.composable.app.AnimatedAppIcon
 import com.aurora.store.compose.preview.AppPreviewProvider
 import com.aurora.store.compose.preview.ThemePreviewProvider
+import com.aurora.store.data.model.AppSource
 import com.aurora.store.data.model.AppState
+import com.aurora.store.data.model.appSource
 import com.aurora.store.util.CommonUtil
 
 /**
@@ -72,14 +74,23 @@ fun Details(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
+            val isThirdPartyRepo = app.appSource() == AppSource.GITHUB ||
+                app.appSource() == AppSource.FDROID
             Text(
-                modifier = Modifier
-                    .clickable(onClick = { onNavigateToDetailsDevProfile(app.developerName) }),
+                modifier = if (isThirdPartyRepo) {
+                    Modifier
+                } else {
+                    Modifier.clickable(onClick = { onNavigateToDetailsDevProfile(app.developerName) })
+                },
                 text = app.developerName,
                 style = MaterialTheme.typography.bodyMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                color = MaterialTheme.colorScheme.primary
+                color = if (isThirdPartyRepo) {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                } else {
+                    MaterialTheme.colorScheme.primary
+                }
             )
             AnimatedContent(targetState = state::class) { cState ->
                 if (cState == AppState.Updatable::class) {

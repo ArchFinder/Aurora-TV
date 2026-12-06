@@ -803,7 +803,11 @@
     <string name="pref_ui_style_aurora_tv_desc">Aurora TV logo, name &amp; blue accent</string>
     <string name="pref_ui_style_jio">Jio</string>
     <string name="pref_ui_style_jio_desc">Jio Cracked Store logo, name &amp; yellow accent</string>
+    <string name="pref_ui_style_play_store">Google Play</string>
+    <string name="pref_ui_style_play_store_desc">Google Play Store logo &amp; name</string>
     <string name="style_aurora_tv_app_name">Aurora TV</string>
     <string name="style_jio_app_name">Jio Cracked Store</string>
+    <string name="style_play_store_app_name">Google Play</string>
+    <string name="style_play_store_launcher_name">Play Store</string>
     <string name="style_jio_anonymous_label">Jio STB Cracks</string>
 </resources>

@@ -16,7 +16,7 @@
 
 ---
 
-Aurora TV adapts [Aurora Store](https://gitlab.com/AuroraOSS/AuroraStore) for televisions and set-top boxes with a dark 10-foot Jetpack Compose layout inspired by [Corus Store](https://github.com/Codesick-Labs/corus-store). Browse and install apps from **Google Play**, **GitHub Releases**, and **F-Droid** using a standard TV remote, with silent **Shizuku** installation and Android TV device spoofing built in.
+Aurora TV adapts [Aurora Store](https://gitlab.com/AuroraOSS/AuroraStore) for televisions and set-top boxes with a dark 10-foot Jetpack Compose layout inspired by the **Google Play Store TV** interface. Browse and install apps from **Google Play**, **GitHub Releases**, and **F-Droid** using a standard TV remote, with switchable app themes, silent **Shizuku** installation, and Android TV device spoofing built in.
 
 > **Disclaimer:** Aurora TV does not host, own, license, or distribute Google Play apps. Play Store listings and downloads are accessed directly from Google's servers, while GitHub and F-Droid apps are fetched from their respective public repositories. Aurora TV is not affiliated with Google LLC.
 
@@ -24,9 +24,11 @@ Aurora TV adapts [Aurora Store](https://gitlab.com/AuroraOSS/AuroraStore) for te
 
 ## Features
 
-- **10-Foot Leanback Interface**
-  - Clean pill-bar navigation (`Search`, `Home`, `Apps`, `Games`, `Updates`) with remote D-pad focus highlights and landscape 16:9 app cards.
-  - On-screen TV search screen (`Search` tab) and streamlined `More` overlay (`Installed`, `Downloads`, `Blacklist manager`, `Favourite apps`, `Spoof manager`, `Settings`).
+- **10-Foot Play Store-Inspired TV Interface**
+  - Minimalist top bar with expandable focus pills (`Search`, `Apps`, `Games`, `Account`) and clean 16:9 landscape app banners that zoom smoothly with ambient glow and metadata on D-pad focus.
+  - Full-screen TV search (`Popular apps` rail + 4-column banner results), rich App Details pages, two-column **Account Hub** (`Updates`, `Downloads`, `On this device`, `Settings`), and 4-column `On this device` app management.
+- **Customizable Look & Themes**
+  - Switch between **Aurora TV**, **Google Play**, and **Jio** styles under **Settings → Customization → Styles** to customize colors, in-app branding, and launcher icons/banners.
 - **Multi-Source App Catalogs**
   - **Google Play Store:** Anonymous token dispenser or personal Google account login, curated Essential OTT & TV rails, categories, ratings, changelogs, and updates.
   - **GitHub TV Apps:** Bundled and refreshable catalog (`github_catalog.json`) with release verification and direct APK installs/updates for open-source TV clients and launchers (such as TizenTube Cobalt, Elefin, Wholphin, Couch TV, Plume Launcher, Lounge Launcher, BitChord TV).
@@ -48,41 +50,41 @@ Aurora TV adapts [Aurora Store](https://gitlab.com/AuroraOSS/AuroraStore) for te
   <tr>
     <td align="center" width="50%">
       <img src="screenshots/home.png" alt="Aurora TV Home" width="100%" /><br />
-      <sub><strong>Home</strong> — Essential OTT &amp; TV apps with clean top bar</sub>
+      <sub><strong>Apps Home</strong> — Play Store-inspired 16:9 carousels &amp; focus glow</sub>
     </td>
     <td align="center" width="50%">
-      <img src="screenshots/catalogs.png" alt="GitHub and F-Droid TV Catalogs" width="100%" /><br />
-      <sub><strong>Multi-Source Rails</strong> — GitHub TV apps &amp; F-Droid TV apps</sub>
+      <img src="screenshots/catalogs.png" alt="Multi-Source Rails" width="100%" /><br />
+      <sub><strong>Multi-Source Rails</strong> — Play, GitHub &amp; F-Droid TV catalogs</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="screenshots/apps.png" alt="Apps for Android TV" width="100%" /><br />
-      <sub><strong>Apps Tab</strong> — Source &amp; category filter chips</sub>
+      <img src="screenshots/apps.png" alt="Games Tab" width="100%" /><br />
+      <sub><strong>Games Tab</strong> — Curated Android TV &amp; controller games</sub>
     </td>
     <td align="center" width="50%">
       <img src="screenshots/details.png" alt="App Details" width="100%" /><br />
-      <sub><strong>App Details</strong> — Metadata, changelog &amp; quick actions</sub>
+      <sub><strong>App Details</strong> — Hero metadata, screenshots &amp; changelog</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
       <img src="screenshots/search.png" alt="TV Search" width="100%" /><br />
-      <sub><strong>Search</strong> — D-pad friendly on-screen TV keyboard</sub>
+      <sub><strong>Search</strong> — Pill search bar &amp; Popular apps rail</sub>
     </td>
     <td align="center" width="50%">
-      <img src="screenshots/installed.png" alt="My Apps and Games" width="100%" /><br />
-      <sub><strong>My apps &amp; games</strong> — Shows Play, GitHub &amp; sideloaded apps</sub>
+      <img src="screenshots/installed.png" alt="On This Device" width="100%" /><br />
+      <sub><strong>On this device</strong> — 4-column Play, GitHub &amp; sideloaded grid</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="screenshots/more.png" alt="More Overlay" width="100%" /><br />
-      <sub><strong>More Overlay</strong> — Account &amp; library tools</sub>
+      <img src="screenshots/more.png" alt="Account Hub" width="100%" /><br />
+      <sub><strong>Account Hub</strong> — Two-column updates, downloads &amp; settings hub</sub>
     </td>
     <td align="center" width="50%">
-      <img src="screenshots/spoof.png" alt="Spoof Manager" width="100%" /><br />
-      <sub><strong>Spoof Manager</strong> — Android TV device profiles</sub>
+      <img src="screenshots/themes.png" alt="Styles &amp; Themes" width="100%" /><br />
+      <sub><strong>Themes</strong> — Switch styles in Customization for a different look</sub>
     </td>
   </tr>
 </table>
@@ -104,10 +106,10 @@ You can import additional `.properties` profiles at runtime from **More → Spoo
 
 ## Download
 
-Download the latest signed release APK from [**GitHub Releases**](https://github.com/ArchFinder/Aurora-TV/releases/latest) (`Aurora-TV-v1.0.0.apk`, package ID `com.auroratv.store`), then install it directly on Android TV / Google TV or via ADB:
+Download the latest signed release APK from [**GitHub Releases**](https://github.com/ArchFinder/Aurora-TV/releases/latest) (`Aurora-TV-v1.1.0.apk`, package ID `com.auroratv.store`), then install it directly on Android TV / Google TV or via ADB:
 
 ```bash
-adb install -r Aurora-TV-v1.0.0.apk
+adb install -r Aurora-TV-v1.1.0.apk
 ```
 
 ---
@@ -173,7 +175,7 @@ Aurora-TV/
 │   │   │   ├── github_catalog.json       # Curated GitHub TV app catalog
 │   │   │   └── spoof/                    # Android TV spoof .properties configs
 │   │   ├── java/com/aurora/store/
-│   │   │   ├── compose/ui/tv/            # Corus-inspired TV screens & components
+│   │   │   ├── compose/ui/tv/            # Play Store-inspired TV screens & components
 │   │   │   ├── data/                     # Play, GitHub, F-Droid repos & Shizuku setup
 │   │   │   └── viewmodel/                # ViewModels for TV discovery, search & installed
 │   │   └── res/                          # Leanback banner, launcher icons & strings
@@ -188,5 +190,5 @@ Aurora-TV/
 ## Credits & License
 
 - Built on **[Aurora Store](https://gitlab.com/AuroraOSS/AuroraStore)** by Rahul Kumar Patel and contributors.
-- TV UI layout and multi-source GitHub / F-Droid TV adaptation inspired by **[Corus Store](https://github.com/Codesick-Labs/corus-store)**.
+- TV layout inspired by the **Google Play Store TV** interface, with bundled **GitHub Releases** and **F-Droid** TV app catalogs.
 - Licensed under the **GNU General Public License v3.0 (GPL-3.0-or-later)** — see [LICENSE](LICENSE) for details.

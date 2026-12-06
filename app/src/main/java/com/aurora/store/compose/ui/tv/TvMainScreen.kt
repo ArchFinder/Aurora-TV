@@ -56,8 +56,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 /**
- * Corus-inspired TV main shell: 4 top tabs (Home, Apps, Games, Updates) inside a scrollable
- * top bar header per tab, plus utility icon actions and centered overlay menu.
+ * Google Play TV-inspired main shell with top icon navigation (Search, Apps, Games, Account).
  */
 @Composable
 fun TvMainScreen(
@@ -90,15 +89,18 @@ fun TvMainScreen(
         account.displayName?.takeIf { it.isNotBlank() }
             ?: account.email.ifBlank { stringResource(R.string.account_google) }
     }
+    val accountSubtitle = if (account.isAnonymous) {
+        stringResource(R.string.manage_account)
+    } else {
+        account.email.ifBlank { stringResource(R.string.status_unavailable) }
+    }
 
     val coroutineScope = rememberCoroutineScope()
     var selectedTab by rememberSaveable {
         mutableIntStateOf(initialTab.coerceIn(0, 3))
     }
-    var showMoreOverlay by remember { mutableStateOf(false) }
 
-    // Pressing Back on Apps / Games / Updates returns cleanly to Home before exiting
-    BackHandler(enabled = selectedTab > 0 && !showMoreOverlay) {
+    BackHandler(enabled = selectedTab > 0) {
         selectedTab = 0
     }
 
@@ -169,24 +171,22 @@ fun TvMainScreen(
         return
     }
 
-    val tabLabels = listOf(
-        stringResource(R.string.title_home),
-        stringResource(R.string.title_apps),
-        stringResource(R.string.title_games),
-        stringResource(R.string.title_updates)
-    )
+    val activePlayStoreTab = when (selectedTab) {
+        1 -> PlayStoreTvTab.GAMES
+        3 -> PlayStoreTvTab.ACCOUNT
+        else -> PlayStoreTvTab.APPS
+    }
 
     val topBar: @Composable () -> Unit = {
-        CorusMainTopBar(
-            labels = tabLabels,
-            selectedTabIndex = selectedTab,
-            updateCount = updateCount,
+        PlayStoreTopBar(
+            activeTab = activePlayStoreTab,
             accountLabel = accountLabel,
             accountAvatarUrl = account.avatarUrl,
             accountIsAnonymous = account.isAnonymous,
-            onSearch = { onNavigateTo(Destination.Search) },
-            onMore = { showMoreOverlay = true },
-            onTabClick = { index -> selectedTab = index }
+            onSearchClick = { onNavigateTo(Destination.Search) },
+            onAppsClick = { selectedTab = 0 },
+            onGamesClick = { selectedTab = 1 },
+            onAccountClick = { selectedTab = 3 }
         )
     }
 
@@ -195,23 +195,17 @@ fun TvMainScreen(
             0 -> TvHomeDiscoverPage(
                 header = topBar,
                 onNavigateTo = ::handleNavigation,
-                onOpenAppsTab = { selectedTab = 1 },
-                onOpenGamesTab = { selectedTab = 2 }
+                onOpenAppsTab = { selectedTab = 0 },
+                onOpenGamesTab = { selectedTab = 1 }
             )
 
             1 -> TvAppsGamesScreen(
-                pageType = 0,
-                header = topBar,
-                onNavigateTo = ::handleNavigation
-            )
-
-            2 -> TvAppsGamesScreen(
                 pageType = 1,
                 header = topBar,
                 onNavigateTo = ::handleNavigation
             )
 
-            3 -> UpdatesScreen(
+            2 -> UpdatesScreen(
                 viewModel = updatesViewModel,
                 header = topBar,
                 onNavigateTo = ::handleNavigation,
@@ -264,15 +258,19 @@ fun TvMainScreen(
                 onCancelAll = { updatesViewModel.cancelAll() },
                 checkingPackages = checkingJobs.keys
             )
-        }
-    }
 
-    if (showMoreOverlay) {
-        TvMoreOverlay(
-            onDismiss = { showMoreOverlay = false },
-            onNavigateTo = ::handleNavigation,
-            viewModel = moreViewModel
-        )
+            3 -> TvAccountHubScreen(
+                accountLabel = accountLabel,
+                accountSubtitle = accountSubtitle,
+                accountAvatarUrl = account.avatarUrl,
+                accountIsAnonymous = account.isAnonymous,
+                updateCount = updateCount,
+                activeDownloadCount = downloads.count { !it.isFinished },
+                header = topBar,
+                onOpenUpdates = { selectedTab = 2 },
+                onNavigateTo = ::handleNavigation
+            )
+        }
     }
 
     appUpdateTarget?.let { app ->

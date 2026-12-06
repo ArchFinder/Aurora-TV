@@ -165,7 +165,11 @@ fun CorusBrandLockup(modifier: Modifier = Modifier) {
                 Icon(
                     painter = painterResource(appStyle.logoRes),
                     contentDescription = stringResource(appStyle.appNameRes),
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    tint = if (appStyle == AppStyle.PLAY_STORE) {
+                        Color.Unspecified
+                    } else {
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    },
                     modifier = Modifier.requiredSize(22.dp)
                 )
             }

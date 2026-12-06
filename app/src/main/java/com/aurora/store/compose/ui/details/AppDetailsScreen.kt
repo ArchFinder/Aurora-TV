@@ -77,6 +77,8 @@ import com.aurora.store.compose.composable.ShimmerCarouselSection
 import com.aurora.store.compose.composable.StreamCarousel
 import com.aurora.store.compose.composable.TopAppBar
 import com.aurora.store.compose.composable.TrackerUpdateWarningDialog
+import com.aurora.store.compose.composition.LocalUI
+import com.aurora.store.compose.composition.UI
 import com.aurora.store.compose.navigation.Destination
 import com.aurora.store.compose.navigation.Screen
 import com.aurora.store.compose.preview.AppPreviewProvider
@@ -110,6 +112,7 @@ import com.aurora.store.data.model.PermissionType
 import com.aurora.store.data.model.Report
 import com.aurora.store.data.model.Scores
 import com.aurora.store.data.model.StorageRequirement
+import com.aurora.store.data.model.appSource
 import com.aurora.store.data.providers.PermissionProvider.Companion.isGranted
 import com.aurora.store.data.providers.PermissionProvider.Companion.isPermittedToInstall
 import com.aurora.store.data.room.account.Account
@@ -353,6 +356,8 @@ private fun ScreenContentApp(
     // app's isFree is false (the V2 proto's Price is always empty), so gating on !isAnonymous
     // the way v3 did would make Install vanish catalogue-wide for anonymous sessions. Free
     // apps are always acquirable regardless.
+    val isThirdPartyRepo = app.appSource() == AppSource.GITHUB ||
+        app.appSource() == AppSource.FDROID
     val canAcquire = app.isFree || canDownload
 
     var scaffoldDirective = calculatePaneScaffoldDirective(windowAdaptiveInfo)
@@ -559,7 +564,7 @@ private fun ScreenContentApp(
         AppDetailsMenu(
             isFavorite = isFavorite,
             state = state,
-            canManualDownload = canAcquire,
+            canManualDownload = canAcquire && !isThirdPartyRepo,
             canUseOtherAccount = accounts.size > 1
         ) { menuItem ->
             when (menuItem) {
@@ -656,11 +661,13 @@ private fun ScreenContentApp(
 
                     Actions(
                         primaryActionDisplayName = primaryActionName,
-                        secondaryActionDisplayName = stringResource(
-                            R.string.title_manual_download
-                        ),
+                        secondaryActionDisplayName = if (isThirdPartyRepo) {
+                            null
+                        } else {
+                            stringResource(R.string.title_manual_download)
+                        },
                         isPrimaryActionEnabled = canAcquire,
-                        isSecondaryActionEnabled = canAcquire,
+                        isSecondaryActionEnabled = canAcquire && !isThirdPartyRepo,
                         onPrimaryAction = ::onInstall,
                         onSecondaryAction = { showExtraPane(ExtraScreen.ManualDownload) }
                     )
@@ -671,6 +678,43 @@ private fun ScreenContentApp(
 
     @Composable
     fun MainPane() {
+        if (LocalUI.current == UI.TV) {
+            TvPlayAppDetails(
+                app = app,
+                state = state,
+                featuredReviews = featuredReviews,
+                userReview = userReview,
+                suggestionsBundle = suggestionsBundle,
+                isAnonymous = isAnonymous,
+                canAcquire = canAcquire,
+                isChecking = isChecking,
+                testingProgramUpdating = testingProgramUpdating,
+                testingProgramSubscribed = testingProgramSubscribed,
+                plexusScores = plexusScores,
+                dataSafetyReport = dataSafetyReport,
+                exodusReport = exodusReport,
+                onInstall = ::onInstall,
+                onUpdate = ::onUpdateClicked,
+                onCancelCheck = ::onCancelCheck,
+                onCancelDownload = onCancelDownload,
+                onUninstall = onUninstall,
+                onOpen = onOpen,
+                onManualDownload = { showExtraPane(ExtraScreen.ManualDownload) },
+                onOpenDevProfile = { showExtraPane(Screen.DevProfile(it)) },
+                onOpenMore = { showExtraPane(ExtraScreen.More) },
+                onOpenScreenshot = { showExtraPane(ExtraScreen.Screenshot(it)) },
+                onOpenReview = { showExtraPane(ExtraScreen.Review) },
+                onOpenPermissions = { showExtraPane(ExtraScreen.Permission) },
+                onOpenExodus = { showExtraPane(ExtraScreen.Exodus) },
+                onTestingSubscriptionChange = onTestingSubscriptionChange,
+                onSubmitReview = onSubmitReview,
+                onDeleteReview = onDeleteReview,
+                onNavigateTo = onNavigateTo,
+                menuSlot = { SetupMenu() }
+            )
+            return
+        }
+
         Scaffold(
             topBar = {
                 TopAppBar(

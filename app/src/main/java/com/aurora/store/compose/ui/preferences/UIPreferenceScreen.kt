@@ -171,6 +171,25 @@ private fun ScreenContent() {
                     }
                 )
             }
+            item {
+                val selectPlayStore = {
+                    selectedAppStyle = AppStyle.PLAY_STORE
+                    AppStyleManager.applyStyle(context, AppStyle.PLAY_STORE)
+                }
+                ListItem(
+                    modifier = Modifier.clickable(onClick = selectPlayStore),
+                    headlineContent = { Text(stringResource(R.string.pref_ui_style_play_store)) },
+                    supportingContent = {
+                        Text(stringResource(R.string.pref_ui_style_play_store_desc))
+                    },
+                    trailingContent = {
+                        RadioButton(
+                            selected = selectedAppStyle == AppStyle.PLAY_STORE,
+                            onClick = selectPlayStore
+                        )
+                    }
+                )
+            }
             item { HorizontalDivider() }
             item {
                 ListItem(headlineContent = { Text(stringResource(R.string.pref_ui_appearance)) })

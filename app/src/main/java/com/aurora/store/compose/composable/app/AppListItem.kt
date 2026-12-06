@@ -37,9 +37,7 @@ import com.aurora.store.compose.composition.LocalUI
 import com.aurora.store.compose.composition.UI
 import com.aurora.store.compose.preview.AppPreviewProvider
 import com.aurora.store.compose.preview.ThemePreviewProvider
-import com.aurora.store.compose.ui.tv.CorusAppCard
-import com.aurora.store.compose.ui.tv.tvFocusable
-import com.aurora.store.data.tv.CorusTvCatalogPolicy
+import com.aurora.store.compose.ui.tv.PlayStoreBannerCard
 
 /**
  * Composable for displaying minimal app details in a horizontal-scrollable list
@@ -52,19 +50,8 @@ import com.aurora.store.data.tv.CorusTvCatalogPolicy
 fun AppListItem(modifier: Modifier = Modifier, app: App, onClick: () -> Unit = {}) {
     val isTv = LocalUI.current == UI.TV
     if (isTv) {
-        val meta = buildList {
-            if (app.categoryName.isNotBlank()) add(app.categoryName)
-            if (app.labeledRating.isNotBlank() && app.labeledRating != "0.0") {
-                add("★ ${app.labeledRating}")
-            }
-            add(stringResource(if (app.isFree) R.string.details_free else R.string.details_paid))
-        }.joinToString("  •  ")
-
-        CorusAppCard(
-            title = app.displayName,
-            subtitle = meta,
-            bannerUrl = CorusTvCatalogPolicy.primaryArtwork(app)?.url,
-            iconUrl = app.iconArtwork.url,
+        PlayStoreBannerCard(
+            app = app,
             modifier = modifier,
             onClick = onClick
         )

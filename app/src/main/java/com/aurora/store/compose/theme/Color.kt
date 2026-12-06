@@ -33,51 +33,51 @@ object CorusPalette {
     val YellowOutlineVariant = Color(0xFF423612)
     val OnYellowDark = Color(0xFF1A1400)
     val White = Color(0xFFFFFFFF)
-    val Black = Color(0xFF05060A)
-    val DeepBlack = Color(0xFF08090D)
+    val Black = Color(0xFF0E0E10)
+    val DeepBlack = Color(0xFF0E0E10)
 
-    val SurfaceDim = Color(0xFF05060A)
-    val Surface = Color(0xFF08090D)
-    val SurfaceBright = Color(0xFF1D2028)
-    val SurfaceContainerLowest = Color(0xFF05060A)
-    val SurfaceContainerLow = Color(0xFF12141A)
-    val SurfaceContainer = Color(0xFF151820)
-    val SurfaceContainerHigh = Color(0xFF1D2028)
-    val SurfaceContainerHighest = Color(0xFF2A2D36)
+    val SurfaceDim = Color(0xFF09090B)
+    val Surface = Color(0xFF0E0E10)
+    val SurfaceBright = Color(0xFF28292D)
+    val SurfaceContainerLowest = Color(0xFF09090B)
+    val SurfaceContainerLow = Color(0xFF16171A)
+    val SurfaceContainer = Color(0xFF1E1F23)
+    val SurfaceContainerHigh = Color(0xFF26272B)
+    val SurfaceContainerHighest = Color(0xFF33353A)
 
-    val Secondary = Color(0xFFB8BFC9)
-    val Tertiary = Color(0xFFD7E7FF)
-    val Outline = Color(0xFF7C8593)
-    val OutlineVariant = Color(0xFF232631)
+    val Secondary = Color(0xFF9AA0A6)
+    val Tertiary = Color(0xFFF1F3F4)
+    val Outline = Color(0xFF5F6368)
+    val OutlineVariant = Color(0xFF2C2E33)
 
-    val Grey100 = Color(0xFFF5F7FA)
+    val Grey100 = Color(0xFFF1F3F4)
     val Grey500 = Outline
 }
 
 val CorusDarkColorScheme = darkColorScheme(
-    primary = CorusPalette.Blue,
-    onPrimary = CorusPalette.White,
-    primaryContainer = CorusPalette.DeepBlue,
-    onPrimaryContainer = CorusPalette.PaleBlue,
+    primary = CorusPalette.Grey100,
+    onPrimary = Color(0xFF111113),
+    primaryContainer = CorusPalette.SurfaceContainerHigh,
+    onPrimaryContainer = CorusPalette.Grey100,
     secondary = CorusPalette.Secondary,
-    onSecondary = CorusPalette.Black,
+    onSecondary = Color(0xFF111113),
     secondaryContainer = CorusPalette.SurfaceContainerHigh,
-    onSecondaryContainer = CorusPalette.PaleBlue,
-    tertiary = CorusPalette.Tertiary,
-    onTertiary = CorusPalette.Black,
+    onSecondaryContainer = CorusPalette.Grey100,
+    tertiary = CorusPalette.White,
+    onTertiary = Color(0xFF111113),
     tertiaryContainer = CorusPalette.SurfaceContainer,
-    onTertiaryContainer = CorusPalette.PaleBlue,
+    onTertiaryContainer = CorusPalette.Grey100,
     error = CorusPalette.Blue,
     onError = CorusPalette.White,
     errorContainer = CorusPalette.SurfaceContainer,
     onErrorContainer = CorusPalette.PaleBlue,
     background = CorusPalette.DeepBlack,
-    onBackground = CorusPalette.White,
+    onBackground = CorusPalette.Grey100,
     surface = CorusPalette.DeepBlack,
-    onSurface = CorusPalette.White,
-    surfaceDim = CorusPalette.Black,
-    surfaceBright = CorusPalette.SurfaceContainerHigh,
-    surfaceContainerLowest = CorusPalette.Black,
+    onSurface = CorusPalette.Grey100,
+    surfaceDim = CorusPalette.SurfaceDim,
+    surfaceBright = CorusPalette.SurfaceBright,
+    surfaceContainerLowest = CorusPalette.SurfaceContainerLowest,
     surfaceContainerLow = CorusPalette.SurfaceContainerLow,
     surfaceContainer = CorusPalette.SurfaceContainer,
     surfaceContainerHigh = CorusPalette.SurfaceContainerHigh,
@@ -87,9 +87,9 @@ val CorusDarkColorScheme = darkColorScheme(
     outline = CorusPalette.Outline,
     outlineVariant = CorusPalette.OutlineVariant,
     inverseSurface = CorusPalette.White,
-    inverseOnSurface = CorusPalette.SurfaceContainerLow,
+    inverseOnSurface = Color(0xFF111113),
     inversePrimary = CorusPalette.DeepBlue,
-    scrim = CorusPalette.Black
+    scrim = Color(0xFF000000)
 )
 
 val CorusJioDarkColorScheme = darkColorScheme(
@@ -224,4 +224,27 @@ val JioBrandDarkColorScheme = BrandDarkColorScheme.copy(
     surface = CorusPalette.YellowSurface,
     onSurface = CorusPalette.TextYellow,
     onSurfaceVariant = CorusPalette.MutedYellow
+)
+
+val PlayStoreBrandLightColorScheme = BrandLightColorScheme.copy(
+    primary = Color(0xFF01875F),
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFD3F4E5),
+    onPrimaryContainer = Color(0xFF002116),
+    secondary = Color(0xFF1A73E8),
+    onSecondary = Color(0xFFFFFFFF)
+)
+
+val PlayStoreBrandDarkColorScheme = BrandDarkColorScheme.copy(
+    primary = Color(0xFFA8C7FA),
+    onPrimary = Color(0xFF062E6F),
+    primaryContainer = Color(0xFF0842A0),
+    onPrimaryContainer = Color(0xFFD3E3FD),
+    secondary = Color(0xFF6DD58C),
+    onSecondary = Color(0xFF00391B),
+    background = Color(0xFF0E0E10),
+    onBackground = Color(0xFFF1F3F4),
+    surface = Color(0xFF0E0E10),
+    onSurface = Color(0xFFF1F3F4),
+    onSurfaceVariant = Color(0xFF9AA0A6)
 )

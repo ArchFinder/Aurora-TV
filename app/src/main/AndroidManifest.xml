@@ -143,6 +143,25 @@
             </intent-filter>
         </activity-alias>
 
+        <activity-alias
+            android:name=".LauncherPlayStore"
+            android:banner="@drawable/ic_tv_banner_playstore"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_launcher_playstore"
+            android:label="@string/style_play_store_launcher_name"
+            android:roundIcon="@drawable/ic_launcher_playstore_round"
+            android:targetActivity=".ComposeActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.APP_MARKET" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
         <!-- Confirmation gate for external app-listing deep links (market:// & play.google.com) -->
         <activity
             android:name=".DeepLinkConfirmActivity"

@@ -35,6 +35,13 @@ enum class AppStyle(
         labelRes = R.string.pref_ui_style_jio,
         appNameRes = R.string.style_jio_app_name,
         logoRes = R.drawable.ic_logo_jio
+    ),
+    PLAY_STORE(
+        id = 2,
+        aliasClassName = "com.aurora.store.LauncherPlayStore",
+        labelRes = R.string.pref_ui_style_play_store,
+        appNameRes = R.string.style_play_store_app_name,
+        logoRes = R.drawable.ic_logo_playstore
     );
 
     companion object {

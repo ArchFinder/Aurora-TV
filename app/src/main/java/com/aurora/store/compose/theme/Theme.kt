@@ -137,16 +137,16 @@ object CorusSpace {
     val GutterXS = 4.dp
     val GutterSM = 8.dp
     val GutterMD = 16.dp
-    val GutterLG = 20.dp
+    val GutterLG = 22.dp
     val GutterXL = 28.dp
     val Section = 32.dp
-    val PageMargin = 40.dp
+    val PageMargin = 54.dp
 }
 
 object CorusRadius {
-    val SM = 6.dp
-    val MD = 12.dp
-    val LG = 16.dp
+    val SM = 8.dp
+    val MD = 10.dp
+    val LG = 14.dp
     val XL = 24.dp
     val Full = 9999.dp
 }
@@ -234,12 +234,14 @@ fun AuroraTheme(content: @Composable () -> Unit) {
 
     val lightScheme = when {
         appStyle == AppStyle.JIO -> JioBrandLightColorScheme
+        appStyle == AppStyle.PLAY_STORE -> PlayStoreBrandLightColorScheme
         useDynamicColor -> dynamicLightColorScheme(context)
         else -> BrandLightColorScheme
     }
 
     val darkScheme = when {
         appStyle == AppStyle.JIO -> JioBrandDarkColorScheme
+        appStyle == AppStyle.PLAY_STORE -> PlayStoreBrandDarkColorScheme
         useDynamicColor -> dynamicDarkColorScheme(context)
         else -> BrandDarkColorScheme
     }

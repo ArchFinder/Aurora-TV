@@ -1,21 +1,15 @@
 /*
- * SPDX-FileCopyrightText: 2026 Corus
- * SPDX-FileCopyrightText: 2026 Aurora OSS
+ * SPDX-FileCopyrightText: 2026 Aurora OSS (TV adaptation)
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 package com.aurora.store.compose.ui.tv
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -24,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aurora.gplayapi.model.App
@@ -34,7 +29,6 @@ import com.aurora.store.compose.composable.Placeholder
 import com.aurora.store.compose.composable.ShimmerCarouselSection
 import com.aurora.store.compose.navigation.Destination
 import com.aurora.store.compose.theme.CorusSpace
-import com.aurora.store.compose.theme.CorusType
 import com.aurora.store.data.mapper.FDroidAppMapper
 import com.aurora.store.data.mapper.GitHubAppMapper
 import com.aurora.store.data.model.ViewState
@@ -43,12 +37,10 @@ import com.aurora.store.viewmodel.apps.FDroidBrowseViewModel
 import com.aurora.store.viewmodel.apps.GitHubBrowseViewModel
 import com.aurora.store.viewmodel.homestream.StreamViewModel
 
-private data class HomeQuickCategory(
-    val key: String,
-    val label: String,
-    val targetTab: Int? = null
-)
-
+/**
+ * Play Store TV Apps / Home stream composed of horizontal 16:9 banner carousels
+ * combining Play Store clusters, curated GitHub TV releases, F-Droid TV apps, and top TV games.
+ */
 @Composable
 fun TvHomeDiscoverPage(
     header: @Composable () -> Unit = {},
@@ -73,30 +65,27 @@ fun TvHomeDiscoverPage(
     val appBundle = homeStash?.get(ContentType.APPLICATION)
     val gameBundle = homeStash?.get(ContentType.GAME)
 
-    val playOttApps = remember(appBundle) {
+    val playClusters = remember(appBundle) {
         appBundle?.clusters
             .orEmpty()
-            .flatMap { it.apps }
-            .distinctBy { it.packageName }
-            .take(8)
+            .filter { it.title.isNotBlank() && it.apps.isNotEmpty() }
+            .distinctBy { it.id }
     }
     val playTvGames = remember(gameBundle) {
         gameBundle?.clusters
             .orEmpty()
             .flatMap { it.apps }
             .distinctBy { it.packageName }
-            .take(8)
+            .take(12)
     }
     val githubTvApps = remember(githubRawApps) {
         githubRawApps
             .filter { !it.isGame }
-            .take(8)
             .map(GitHubAppMapper::toApp)
     }
     val fdroidTvApps = remember(fdroidRawApps) {
         fdroidRawApps
             .filter { !it.isGame }
-            .take(8)
             .map(FDroidAppMapper::toApp)
     }
 
@@ -104,17 +93,7 @@ fun TvHomeDiscoverPage(
         onNavigateTo(Destination.AppDetails(app.packageName, app.appSource()))
     }
 
-    val quickCategories = remember {
-        listOf(
-            HomeQuickCategory("ott", "OTT & Streaming", targetTab = 1),
-            HomeQuickCategory("github", "Open-Source GitHub", targetTab = 1),
-            HomeQuickCategory("fdroid", "F-Droid TV", targetTab = 1),
-            HomeQuickCategory("games", "TV & Controller Games", targetTab = 2),
-            HomeQuickCategory("search", "Search Catalog", targetTab = null)
-        )
-    }
-
-    val hasAnyContent = playOttApps.isNotEmpty() ||
+    val hasAnyContent = playClusters.isNotEmpty() ||
         githubTvApps.isNotEmpty() ||
         fdroidTvApps.isNotEmpty() ||
         playTvGames.isNotEmpty()
@@ -122,7 +101,7 @@ fun TvHomeDiscoverPage(
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = CorusSpace.PageMargin),
-        verticalArrangement = Arrangement.spacedBy(CorusSpace.GutterLG)
+        verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
         item(key = "main_top_bar") {
             header()
@@ -148,91 +127,53 @@ fun TvHomeDiscoverPage(
             return@LazyColumn
         }
 
-        if (playOttApps.isNotEmpty()) {
-            item(key = "home_essential_ott") {
-                CorusSectionWithAction(
-                    title = stringResource(R.string.home_essential_apps),
-                    actionLabel = stringResource(R.string.view_all),
-                    onAction = onOpenAppsTab
-                ) {
-                    CorusTvAppGrid(
-                        apps = playOttApps,
-                        onAppClick = openApp
-                    )
-                }
+        playClusters.firstOrNull()?.let { firstCluster ->
+            item(key = "home_play_primary_${firstCluster.id}") {
+                PlayStoreRailSection(
+                    title = firstCluster.title,
+                    apps = firstCluster.apps,
+                    onAppClick = openApp
+                )
             }
         }
 
         if (githubTvApps.isNotEmpty()) {
             item(key = "home_github_tv") {
-                CorusSectionWithAction(
+                PlayStoreRailSection(
                     title = stringResource(R.string.corus_github_apps),
-                    actionLabel = stringResource(R.string.view_all),
-                    onAction = onOpenAppsTab
-                ) {
-                    CorusTvAppGrid(
-                        apps = githubTvApps,
-                        onAppClick = openApp
-                    )
-                }
+                    apps = githubTvApps,
+                    onAppClick = openApp
+                )
             }
         }
 
         if (fdroidTvApps.isNotEmpty()) {
             item(key = "home_fdroid_tv") {
-                CorusSectionWithAction(
+                PlayStoreRailSection(
                     title = stringResource(R.string.corus_fdroid_apps),
-                    actionLabel = stringResource(R.string.view_all),
-                    onAction = onOpenAppsTab
-                ) {
-                    CorusTvAppGrid(
-                        apps = fdroidTvApps,
-                        onAppClick = openApp
-                    )
-                }
+                    apps = fdroidTvApps,
+                    onAppClick = openApp
+                )
+            }
+        }
+
+        playClusters.drop(1).take(4).forEach { cluster ->
+            item(key = "home_play_${cluster.id}") {
+                PlayStoreRailSection(
+                    title = cluster.title,
+                    apps = cluster.apps,
+                    onAppClick = openApp
+                )
             }
         }
 
         if (playTvGames.isNotEmpty()) {
             item(key = "home_top_games") {
-                CorusSectionWithAction(
+                PlayStoreRailSection(
                     title = stringResource(R.string.home_top_controller_games),
-                    actionLabel = stringResource(R.string.view_all),
-                    onAction = onOpenGamesTab
-                ) {
-                    CorusTvAppGrid(
-                        apps = playTvGames,
-                        onAppClick = openApp
-                    )
-                }
-            }
-        }
-
-        item(key = "home_categories") {
-            Column(
-                modifier = Modifier.padding(horizontal = CorusSpace.PageMargin),
-                verticalArrangement = Arrangement.spacedBy(CorusSpace.GutterMD)
-            ) {
-                Text(
-                    text = stringResource(R.string.corus_browse_categories),
-                    style = CorusType.HeadlineMd,
-                    color = MaterialTheme.colorScheme.onSurface
+                    apps = playTvGames,
+                    onAppClick = openApp
                 )
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(CorusSpace.GutterMD)) {
-                    items(items = quickCategories, key = { it.key }) { cat ->
-                        CorusCategoryChip(
-                            label = cat.label,
-                            selected = false,
-                            onClick = {
-                                when (cat.targetTab) {
-                                    1 -> onOpenAppsTab()
-                                    2 -> onOpenGamesTab()
-                                    else -> onNavigateTo(Destination.Search)
-                                }
-                            }
-                        )
-                    }
-                }
             }
         }
     }

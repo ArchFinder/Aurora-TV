@@ -80,11 +80,13 @@ fun AppDetailsMenu(
             )
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            DropdownMenuItem(
-                text = { Text(text = stringResource(R.string.title_manual_download)) },
-                onClick = { onClick(MenuItem.MANUAL_DOWNLOAD) },
-                enabled = canManualDownload && !state.inProgress()
-            )
+            if (canManualDownload) {
+                DropdownMenuItem(
+                    text = { Text(text = stringResource(R.string.title_manual_download)) },
+                    onClick = { onClick(MenuItem.MANUAL_DOWNLOAD) },
+                    enabled = !state.inProgress()
+                )
+            }
             DropdownMenuItem(
                 text = { Text(text = stringResource(R.string.action_switch_account)) },
                 onClick = { onClick(MenuItem.INSTALL_OTHER_ACCOUNT) },

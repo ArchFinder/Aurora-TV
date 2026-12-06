@@ -48,7 +48,7 @@ import com.aurora.store.compose.ui.tv.tvFocusable
 @Composable
 fun Actions(
     primaryActionDisplayName: String,
-    secondaryActionDisplayName: String,
+    secondaryActionDisplayName: String?,
     isPrimaryActionEnabled: Boolean = true,
     isSecondaryActionEnabled: Boolean = true,
     onPrimaryAction: () -> Unit = {},
@@ -68,16 +68,18 @@ fun Actions(
             else -> Modifier.widthIn(min = dimensionResource(R.dimen.width_button))
         }
 
-        FilledTonalButton(
-            modifier = buttonWidthModifier.tvFocusable(shape = RoundedCornerShape(12.dp), isAlreadyFocusable = true),
-            onClick = onSecondaryAction,
-            enabled = isSecondaryActionEnabled
-        ) {
-            Text(
-                text = secondaryActionDisplayName,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+        if (secondaryActionDisplayName != null) {
+            FilledTonalButton(
+                modifier = buttonWidthModifier.tvFocusable(shape = RoundedCornerShape(12.dp), isAlreadyFocusable = true),
+                onClick = onSecondaryAction,
+                enabled = isSecondaryActionEnabled
+            ) {
+                Text(
+                    text = secondaryActionDisplayName,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
 
         Button(
