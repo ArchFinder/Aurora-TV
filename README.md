@@ -1,6 +1,6 @@
 <div align="center">
-  <img src="screenshots/banner.png" alt="Aurora TV Banner" width="520" />
-  <h1>Aurora TV</h1>
+  <img src="screenshots/banner.png" alt="One Store Banner" width="520" />
+  <h1>One Store</h1>
   <p>
     <strong>An open-source, 10-foot Android TV &amp; Google TV client combining Google Play, GitHub TV releases, and F-Droid TV apps in a clean Leanback UI.</strong>
   </p>
@@ -16,9 +16,9 @@
 
 ---
 
-Aurora TV adapts [Aurora Store](https://gitlab.com/AuroraOSS/AuroraStore) for televisions and set-top boxes with a dark 10-foot Jetpack Compose layout inspired by the **Google Play Store TV** interface. Browse and install apps from **Google Play**, **GitHub Releases**, and **F-Droid** using a standard TV remote, with switchable app themes, silent **Shizuku** installation, and Android TV device spoofing built in.
+One Store adapts [Aurora Store](https://gitlab.com/AuroraOSS/AuroraStore) for televisions and set-top boxes with a dark 10-foot Jetpack Compose layout inspired by the **Google Play Store TV** interface. Browse and install apps from **Google Play**, **GitHub Releases**, and **F-Droid** using a standard TV remote, with switchable app themes, silent **Shizuku** installation, and Android TV device spoofing built in.
 
-> **Disclaimer:** Aurora TV does not host, own, license, or distribute Google Play apps. Play Store listings and downloads are accessed directly from Google's servers, while GitHub and F-Droid apps are fetched from their respective public repositories. Aurora TV is not affiliated with Google LLC.
+> **Disclaimer:** One Store does not host, own, license, or distribute Google Play apps. Play Store listings and downloads are accessed directly from Google's servers, while GitHub and F-Droid apps are fetched from their respective public repositories. One Store is not affiliated with Google LLC.
 
 ---
 
@@ -32,8 +32,9 @@ Aurora TV adapts [Aurora Store](https://gitlab.com/AuroraOSS/AuroraStore) for te
   - Switch between themes under **Settings → Customization → Styles** — explore them for a hidden surprise!
 - **Multi-Source App Catalogs**
   - **Google Play Store:** Anonymous token dispenser or personal Google account login, curated Essential OTT & TV rails, categories, ratings, changelogs, and updates.
-  - **GitHub TV Apps:** Bundled catalog (`github_catalog.json`) of 180+ curated Android TV apps sourced from [`topics/android-tv-apps`](https://github.com/topics/android-tv-apps) and [`Awesome-Android-TV-FOSS-Apps`](https://github.com/Generator/Awesome-Android-TV-FOSS-Apps), with SHA-256 / signer verification and direct APK installs/updates.
-  - **F-Droid TV Apps:** Curated TV-ready & FOSS F-Droid catalog with ABI-aware APK selection.
+  - **GitHub TV Apps:** Bundled catalog (`github_catalog.json`) of 135+ actively maintained Android TV apps sourced from [`topics/android-tv-apps`](https://github.com/topics/android-tv-apps) and [`Awesome-Android-TV-FOSS-Apps`](https://github.com/Generator/Awesome-Android-TV-FOSS-Apps) (filtered to exclude archived, stopped, mobile-only, and >6-month stale releases), with SHA-256 verification, 16:9 TV banners, and direct APK installs/updates.
+  - **F-Droid TV Apps:** Curated actively maintained TV-ready & FOSS F-Droid catalog with 16:9 TV banners and ABI-aware APK selection.
+  - **GitHub Auth Key:** Optional Personal Access Token option in **Account → Settings → GitHub Auth Key** (and Account Manager) to raise the GitHub API rate limit from 60 to 5,000 requests/hour when refreshing releases.
 - **Unified My Apps & Games**
   - Lists installed **Google Play**, **GitHub**, **F-Droid**, and sideloaded APKs side-by-side with local icons, APK sizes, update dates, sorting/filtering, and direct **Open** / **Uninstall** actions.
 - **Automatic Shizuku Setup**
@@ -50,8 +51,8 @@ Aurora TV adapts [Aurora Store](https://gitlab.com/AuroraOSS/AuroraStore) for te
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="screenshots/home.png" alt="Aurora TV Home" width="100%" /><br />
-      <sub><strong>Apps Home</strong> — Play Store-inspired 16:9 carousels &amp; focus glow</sub>
+      <img src="screenshots/home.png" alt="One Store Home" width="100%" /><br />
+      <sub><strong>Apps Home</strong> — One Store top bar &amp; 16:9 TV banners</sub>
     </td>
     <td align="center" width="50%">
       <img src="screenshots/catalogs.png" alt="Multi-Source Rails" width="100%" /><br />
@@ -100,7 +101,7 @@ Aurora TV adapts [Aurora Store](https://gitlab.com/AuroraOSS/AuroraStore) for te
 
 ## Device Spoof Profiles
 
-Aurora TV removes mobile phone/tablet spoof configs and ships two Android TV profiles under [`app/src/main/assets/spoof`](app/src/main/assets/spoof):
+One Store removes mobile phone/tablet spoof configs and ships two Android TV profiles under [`app/src/main/assets/spoof`](app/src/main/assets/spoof):
 
 | Profile Name | File | Android / API | ABIs | Default |
 | :--- | :--- | :--- | :--- | :---: |
@@ -113,10 +114,10 @@ You can import additional `.properties` profiles at runtime from **More → Spoo
 
 ## Download
 
-Download the latest signed release APK from [**GitHub Releases**](https://github.com/ArchFinder/Aurora-TV/releases/latest) (`Aurora-TV-*.apk`, package ID `com.auroratv.store`), then install it directly on Android TV / Google TV or via ADB:
+Download the latest signed release APK from [**GitHub Releases**](https://github.com/ArchFinder/Aurora-TV/releases/latest) (`One-Store-*.apk` or `Aurora-TV-*.apk`, package ID `com.auroratv.store`), then install it directly on Android TV / Google TV or via ADB:
 
 ```bash
-adb install -r Aurora-TV-*.apk
+adb install -r One-Store-*.apk
 ```
 
 ---

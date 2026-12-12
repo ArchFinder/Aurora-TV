@@ -62,7 +62,7 @@ private fun LinkListItemPreview() {
             id = 0,
             title = stringResource(R.string.title_about),
             subtitle = stringResource(R.string.about_aurora_store_subtitle),
-            url = "https://auroraoss.com/",
+            url = "https://github.com/ArchFinder/Aurora-TV",
             icon = R.drawable.ic_menu_about
         )
     )

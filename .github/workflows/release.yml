@@ -96,7 +96,7 @@ jobs:
           echo "should_run=$SHOULD_RUN" >> "$GITHUB_OUTPUT"
           echo "publish=$PUBLISH" >> "$GITHUB_OUTPUT"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-          echo "apk_name=Aurora-TV-${ARTIFACT_LABEL}.apk" >> "$GITHUB_OUTPUT"
+          echo "apk_name=One-Store-${ARTIFACT_LABEL}.apk" >> "$GITHUB_OUTPUT"
 
       - name: Set up JDK 21
         if: steps.meta.outputs.should_run == 'true'
@@ -155,7 +155,7 @@ jobs:
         with:
           tag_name: ${{ steps.meta.outputs.tag }}
           target_commitish: ${{ github.sha }}
-          name: Aurora TV ${{ steps.meta.outputs.tag }}
+          name: One Store ${{ steps.meta.outputs.tag }}
           generate_release_notes: true
           make_latest: true
           draft: false

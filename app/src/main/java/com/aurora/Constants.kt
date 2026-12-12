@@ -10,9 +10,9 @@ object Constants {
     const val PARCEL_DOWNLOAD = "PARCEL_DOWNLOAD"
 
     const val URL_TOS = "https://play.google.com/about/play-terms/"
-    const val URL_LICENSE = "https://gitlab.com/AuroraOSS/AuroraStore/-/tree/master/LICENSES"
-    const val URL_DISCLAIMER = "https://gitlab.com/AuroraOSS/AuroraStore/blob/master/DISCLAIMER.md"
-    const val URL_POLICY = "https://gitlab.com/AuroraOSS/AuroraStore/-/blob/master/POLICY.md"
+    const val URL_LICENSE = "https://github.com/ArchFinder/Aurora-TV/tree/main/LICENSES"
+    const val URL_DISCLAIMER = "https://github.com/ArchFinder/Aurora-TV/blob/main/DISCLAIMER.md"
+    const val URL_POLICY = "https://github.com/ArchFinder/Aurora-TV/blob/main/POLICY.md"
 
     const val AURORA_API_BASE_URL = "https://api.auroraoss.com/v1/"
 
@@ -25,9 +25,9 @@ object Constants {
     const val SHARE_URL = "https://play.google.com/store/apps/details?id="
 
     const val UPDATE_URL_VANILLA =
-        "https://auroraoss.com/downloads/AuroraStore/Feeds/release_feed.json"
+        "https://raw.githubusercontent.com/ArchFinder/Aurora-TV/main/updates.json"
     const val UPDATE_URL_NIGHTLY =
-        "https://auroraoss.com/downloads/AuroraStore/Feeds/nightly_feed.json"
+        "https://raw.githubusercontent.com/ArchFinder/Aurora-TV/main/updates.json"
 
     // Channel IDs carry a version suffix where the importance changed from a previous
     // release: Android ignores importance edits on an already-created channel, so a new ID
@@ -46,7 +46,7 @@ object Constants {
         "NOTIFICATION_CHANNEL_ACCOUNT"
     )
 
-    const val GITLAB_URL = "https://gitlab.com/AuroraOSS/AuroraStore"
+    const val GITLAB_URL = "https://github.com/ArchFinder/Aurora-TV"
     const val URL_DISPENSER = "https://auroraoss.com/api/auth"
 
     // ACCOUNTS

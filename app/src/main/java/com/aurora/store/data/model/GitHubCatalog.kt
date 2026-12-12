@@ -52,5 +52,6 @@ data class GitHubApp(
     val targetSdk: Int = 0,
     val isGame: Boolean = false,
     val fossCategory: String = "",
-    val fossOrder: Int = Int.MAX_VALUE
+    val fossOrder: Int = Int.MAX_VALUE,
+    val releaseTimestamp: Long = 0L
 )

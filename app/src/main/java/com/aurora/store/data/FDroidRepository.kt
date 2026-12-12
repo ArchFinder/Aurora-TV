@@ -48,6 +48,8 @@ class FDroidRepository @Inject constructor(
     companion object {
         const val DEFAULT_REPO_URL = FDroidDefaults.REPO_URL
         private const val MAX_CATALOG_AGE_MS = 3L * 24L * 60L * 60L * 1000L
+        private const val MAX_RELEASE_AGE_MS = 180L * 24L * 60L * 60L * 1000L
+        private const val BUNDLED_BANNER_DIR = "tv_banners"
         private const val CATALOG_FILE = "fdroid_catalog.json"
         private const val CATALOG_TMP_FILE = "fdroid_catalog.json.tmp"
         private const val LEGACY_SEARCH_CATALOG_FILE = "fdroid_search_catalog.json"
@@ -58,6 +60,10 @@ class FDroidRepository @Inject constructor(
     private val catalogTmpFile = File(context.filesDir, CATALOG_TMP_FILE)
     private val indexTmpFile = File(context.filesDir, INDEX_TMP_FILE)
     private val refreshMutex = Mutex()
+    private val bundledBanners: Set<String> by lazy {
+        runCatching { context.assets.list(BUNDLED_BANNER_DIR)?.toHashSet().orEmpty() }
+            .getOrDefault(emptySet())
+    }
 
     private val cacheJson = Json {
         ignoreUnknownKeys = true
@@ -110,7 +116,16 @@ class FDroidRepository @Inject constructor(
         runCatching {
             cacheJson.decodeFromString<FDroidCatalog>(catalogFile.readText())
         }.onSuccess { cached ->
-            _catalog.value = cached.copy(repoUrl = repoUrl)
+            val now = System.currentTimeMillis()
+            val activeApps = cached.apps
+                .filter { app ->
+                    FDroidTvCatalogPolicy.isAllowed(app.packageName, app.antiFeatures.toSet()) &&
+                        isRecentRelease(app.added, now)
+                }
+                .map { app ->
+                    app.copy(heroUrl = bundledBannerUrl(app.packageName).ifBlank { app.heroUrl })
+                }
+            _catalog.value = cached.copy(repoUrl = repoUrl, apps = activeApps)
         }.onFailure {
             catalogFile.delete()
         }
@@ -190,9 +205,11 @@ class FDroidRepository @Inject constructor(
 
     @WorkerThread
     private fun normalize(index: FDroidIndex, baseUrl: String): FDroidCatalog {
+        val now = System.currentTimeMillis()
         val apps = index.packages.mapNotNull { (packageName, fdroidPackage) ->
             val metadata = fdroidPackage.metadata
             val candidates = fdroidPackage.versions.values.mapNotNull { version ->
+                if (!isRecentRelease(version.added, now)) return@mapNotNull null
                 version.toCompatibleApp(packageName)?.let { it to version }
             }
 
@@ -234,7 +251,9 @@ class FDroidRepository @Inject constructor(
                 minSdk = version.manifest.usesSdk.minSdkVersion,
                 targetSdk = version.manifest.usesSdk.targetSdkVersion,
                 nativeCode = version.manifest.nativecode,
-                isGame = FDroidTvCatalogPolicy.isGame(metadata.categories)
+                isGame = FDroidTvCatalogPolicy.isGame(metadata.categories),
+                added = version.added,
+                heroUrl = bundledBannerUrl(packageName)
             )
         }.sortedBy { it.displayName }
 
@@ -270,6 +289,18 @@ class FDroidRepository @Inject constructor(
             apkUrl = file.name,
             sha256 = file.sha256
         )
+    }
+
+    private fun isRecentRelease(added: Long, now: Long = System.currentTimeMillis()): Boolean =
+        added <= 0L || (now - added) <= MAX_RELEASE_AGE_MS
+
+    private fun bundledBannerUrl(packageName: String): String {
+        val fileName = "$packageName.png"
+        return if (fileName in bundledBanners) {
+            "file:///android_asset/$BUNDLED_BANNER_DIR/$fileName"
+        } else {
+            ""
+        }
     }
 
     private fun assetUrl(baseUrl: String, path: String): String =

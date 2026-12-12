@@ -14,6 +14,7 @@ import com.aurora.store.data.model.GitHubDefaults
 import com.aurora.store.data.parser.GitHubReleaseFeedParser
 import com.aurora.store.data.tv.GitHubTvCatalogPolicy
 import com.aurora.store.util.Preferences
+import com.aurora.store.util.Preferences.PREFERENCE_GITHUB_AUTH_TOKEN
 import com.aurora.store.util.Preferences.PREFERENCE_GITHUB_CATALOG_UPDATED_AT
 import com.aurora.store.util.Preferences.PREFERENCE_GITHUB_CATALOG_URL
 import com.aurora.store.util.Preferences.PREFERENCE_GITHUB_ENABLED
@@ -21,6 +22,9 @@ import com.aurora.store.util.Preferences.PREFERENCE_GITHUB_REFRESH_COOLDOWN_UNTI
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import java.io.IOException
+import java.text.SimpleDateFormat
+import java.util.Locale
+import java.util.TimeZone
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
@@ -36,7 +40,16 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.ResponseBody
+import org.json.JSONObject
 import org.xmlpull.v1.XmlPullParserException
+
+data class GitHubTokenVerificationResult(
+    val valid: Boolean,
+    val username: String = "",
+    val rateLimitRemaining: Int = -1,
+    val rateLimitTotal: Int = -1,
+    val errorMessage: String = ""
+)
 
 @Singleton
 class GitHubRepository @Inject constructor(
@@ -48,6 +61,7 @@ class GitHubRepository @Inject constructor(
     companion object {
         const val DEFAULT_CATALOG_URL = GitHubDefaults.DEFAULT_CATALOG_URL
         private const val MAX_CATALOG_AGE_MS = 6L * 60L * 60L * 1000L
+        private const val MAX_RELEASE_AGE_MS = 180L * 24L * 60L * 60L * 1000L
         private const val REFRESH_COOLDOWN_MS = 30L * 60L * 1000L
         private const val MAX_CATALOG_CHARS = 2 * 1024 * 1024
         private const val MAX_FEED_CHARS = 512 * 1024
@@ -55,7 +69,7 @@ class GitHubRepository @Inject constructor(
         private const val MAX_APK_SIZE = 512L * 1024L * 1024L
         private const val MAX_FEED_ENTRIES = 5
         private const val MAX_CHANGELOG_CHARS = 3000
-        private const val USER_AGENT = "AuroraStoreTV/4.8"
+        private const val USER_AGENT = "OneStoreTV/4.8"
         private const val CATALOG_FILE = "github_catalog.json"
         private const val CATALOG_TMP_FILE = "github_catalog.json.tmp"
 
@@ -98,6 +112,109 @@ class GitHubRepository @Inject constructor(
     private val _isRefreshing = MutableStateFlow(false)
     val isRefreshing = _isRefreshing.asStateFlow()
 
+    private val _hasAuthToken = MutableStateFlow(getAuthToken().isNotBlank())
+    val hasAuthToken = _hasAuthToken.asStateFlow()
+
+    fun getAuthToken(): String =
+        Preferences.getString(context, PREFERENCE_GITHUB_AUTH_TOKEN).trim()
+
+    fun getMaskedAuthToken(): String {
+        val token = getAuthToken()
+        return when {
+            token.isBlank() -> ""
+            token.length <= 10 -> "••••••••"
+            else -> "${token.take(4)}••••••••${token.takeLast(4)}"
+        }
+    }
+
+    fun clearAuthToken() {
+        Preferences.putString(context, PREFERENCE_GITHUB_AUTH_TOKEN, "")
+        _hasAuthToken.value = false
+        clearCooldown()
+    }
+
+    suspend fun verifyAndSaveAuthToken(rawToken: String): GitHubTokenVerificationResult =
+        withContext(Dispatchers.IO) {
+            val token = rawToken.trim()
+            if (token.isBlank()) {
+                return@withContext GitHubTokenVerificationResult(
+                    valid = false,
+                    errorMessage = "Token cannot be empty"
+                )
+            }
+
+            val rateLimitRequest = Request.Builder()
+                .url("https://api.github.com/rate_limit")
+                .header("Authorization", "Bearer $token")
+                .header("Accept", "application/vnd.github+json")
+                .header("X-GitHub-Api-Version", "2022-11-28")
+                .header("User-Agent", USER_AGENT)
+                .build()
+
+            var rateRemaining = -1
+            var rateTotal = -1
+            try {
+                okHttpClient.newCall(rateLimitRequest).execute().use { response ->
+                    if (response.code == 401 || response.code == 403) {
+                        return@withContext GitHubTokenVerificationResult(
+                            valid = false,
+                            errorMessage = "HTTP ${response.code}"
+                        )
+                    }
+                    if (!response.isSuccessful) {
+                        return@withContext GitHubTokenVerificationResult(
+                            valid = false,
+                            errorMessage = "HTTP ${response.code}"
+                        )
+                    }
+                    rateRemaining = response.header("X-RateLimit-Remaining")?.toIntOrNull() ?: -1
+                    rateTotal = response.header("X-RateLimit-Limit")?.toIntOrNull() ?: -1
+                    val bodyText = readLimited(response.body, 64 * 1024)
+                    val rateObj = runCatching {
+                        JSONObject(bodyText).optJSONObject("rate")
+                    }.getOrNull()
+                    if (rateObj != null) {
+                        if (rateRemaining < 0) rateRemaining = rateObj.optInt("remaining", -1)
+                        if (rateTotal < 0) rateTotal = rateObj.optInt("limit", -1)
+                    }
+                }
+            } catch (e: Exception) {
+                return@withContext GitHubTokenVerificationResult(
+                    valid = false,
+                    errorMessage = e.message ?: "Network error"
+                )
+            }
+
+            // Optional lookup of GitHub handle (fine-grained PATs may omit user scope)
+            var username = ""
+            runCatching {
+                val userReq = Request.Builder()
+                    .url("https://api.github.com/user")
+                    .header("Authorization", "Bearer $token")
+                    .header("Accept", "application/vnd.github+json")
+                    .header("X-GitHub-Api-Version", "2022-11-28")
+                    .header("User-Agent", USER_AGENT)
+                    .build()
+                okHttpClient.newCall(userReq).execute().use { resp ->
+                    if (resp.isSuccessful) {
+                        val jsonObj = JSONObject(readLimited(resp.body, 64 * 1024))
+                        username = jsonObj.optString("login", "").trim()
+                    }
+                }
+            }
+
+            Preferences.putString(context, PREFERENCE_GITHUB_AUTH_TOKEN, token)
+            _hasAuthToken.value = true
+            clearCooldown()
+
+            GitHubTokenVerificationResult(
+                valid = true,
+                username = username,
+                rateLimitRemaining = rateRemaining,
+                rateLimitTotal = rateTotal
+            )
+        }
+
     val catalogUrl: String
         get() = Preferences.getString(context, PREFERENCE_GITHUB_CATALOG_URL, DEFAULT_CATALOG_URL)
             .trim()
@@ -136,7 +253,16 @@ class GitHubRepository @Inject constructor(
         runCatching {
             val cached = cacheJson.decodeFromString<GitHubCatalog>(catalogFile.readText())
             val seed = rawSeedCatalog()
-            if (cached.apps.size < seed.apps.size) {
+            val seedByPkg = seed.apps.associateBy { it.packageName }
+            val needsSeedSync = cached.apps.size != seed.apps.size ||
+                cached.apps.any { app ->
+                    val seedApp = seedByPkg[app.packageName]
+                    seedApp == null ||
+                        seedApp.heroUrl != app.heroUrl ||
+                        seedApp.repository != app.repository ||
+                        seedApp.displayName != app.displayName
+                }
+            if (needsSeedSync) {
                 val cachedByPkg = cached.apps.associateBy { it.packageName }
                 val merged = seed.apps.map { seedApp -> cachedByPkg[seedApp.packageName] ?: seedApp }
                 sanitized(cached.copy(apps = merged), allowRefreshedNotes = true)
@@ -210,16 +336,37 @@ class GitHubRepository @Inject constructor(
     @WorkerThread
     private fun refreshReleaseNotes(base: GitHubCatalog, seed: GitHubCatalog): GitHubCatalog {
         val seedByPackage = seed.apps.associateBy { it.packageName }
-        // Avoid firing 150+ unauthenticated Atom requests on startup; refresh top entries only
-        val refreshTargets = base.apps.take(15).mapTo(hashSetOf()) { it.packageName }
-        val apps = base.apps.map { app ->
-            if (app.packageName !in refreshTargets) return@map app
-            val seedApp = seedByPackage[app.packageName] ?: return@map app
+        val authenticated = getAuthToken().isNotBlank()
+        // Unauthenticated requests share a strict 60/hr IP limit; authenticated tokens allow 5,000/hr
+        val targetCount = if (authenticated) base.apps.size else 15
+        val refreshTargets = base.apps.take(targetCount).mapTo(hashSetOf()) { it.packageName }
+        val apps = base.apps.mapNotNull { app ->
+            if (app.packageName !in refreshTargets) return@mapNotNull app
+            val seedApp = seedByPackage[app.packageName] ?: return@mapNotNull app
             val tag = app.releaseTag.ifBlank { seedApp.releaseTag }
-            if (tag.isBlank() || seedApp.repository.isBlank()) return@map app
+            if (tag.isBlank() || seedApp.repository.isBlank()) return@mapNotNull app
+
+            if (authenticated) {
+                val apiRelease = runCatching { fetchLatestApiRelease(seedApp.repository) }.getOrNull()
+                if (apiRelease != null) {
+                    if (apiRelease.publishedAtMs > 0L && !isRecentRelease(apiRelease.publishedAtMs)) {
+                        return@mapNotNull null
+                    }
+                    return@mapNotNull app.copy(
+                        changelog = GitHubTvCatalogPolicy.changelog(
+                            apiRelease.changelog.ifBlank { app.changelog }
+                        ),
+                        releaseDate = apiRelease.publishedDate.ifBlank { app.releaseDate },
+                        releaseTimestamp = apiRelease.publishedAtMs.takeIf { it > 0L }
+                            ?: app.releaseTimestamp,
+                        releaseUrl = apiRelease.releaseUrl.ifBlank { app.releaseUrl },
+                        releaseTag = apiRelease.tag.ifBlank { app.releaseTag }
+                    )
+                }
+            }
 
             val release = runCatching { fetchReleaseNotes(seedApp.repository, tag) }.getOrNull()
-                ?: return@map app
+                ?: return@mapNotNull app
             app.copy(
                 changelog = GitHubTvCatalogPolicy.changelog(release.changelog),
                 releaseDate = release.published.ifBlank { app.releaseDate },
@@ -227,6 +374,60 @@ class GitHubRepository @Inject constructor(
             )
         }
         return base.copy(apps = apps, updatedAt = System.currentTimeMillis())
+    }
+
+    private data class ApiReleaseSnapshot(
+        val tag: String,
+        val releaseUrl: String,
+        val changelog: String,
+        val publishedDate: String,
+        val publishedAtMs: Long
+    )
+
+    @WorkerThread
+    private fun fetchLatestApiRelease(repository: String): ApiReleaseSnapshot? {
+        val ownerRepo = repository.trim().trim('/')
+        if (!REPOSITORY.matches(ownerRepo)) throw IOException("Invalid GitHub repository")
+        val url = "https://api.github.com/repos/$ownerRepo/releases/latest"
+
+        val request = Request.Builder()
+            .url(url)
+            .withOptionalGitHubAuth("api.github.com")
+            .header("Accept", "application/vnd.github+json")
+            .header("X-GitHub-Api-Version", "2022-11-28")
+            .header("User-Agent", USER_AGENT)
+            .build()
+
+        okHttpClient.newCall(request).execute().use { response ->
+            if (response.code == 403 || response.code == 429) {
+                throw IOException("GitHub API rate limited")
+            }
+            if (response.code == 404) return null
+            if (!response.isSuccessful) return null
+            val obj = JSONObject(readLimited(response.body, MAX_FEED_CHARS))
+            if (obj.optBoolean("draft", false)) return null
+            val publishedAt = obj.optString("published_at", "")
+            val publishedMs = parseIsoTimestampMs(publishedAt)
+            return ApiReleaseSnapshot(
+                tag = obj.optString("tag_name", "").take(64),
+                releaseUrl = obj.optString("html_url", ""),
+                changelog = GitHubReleaseFeedParser.sanitizeChangelog(
+                    obj.optString("body", "")
+                ).take(MAX_CHANGELOG_CHARS),
+                publishedDate = publishedAt.take(10),
+                publishedAtMs = publishedMs
+            )
+        }
+    }
+
+    private fun parseIsoTimestampMs(iso: String): Long {
+        if (iso.isBlank()) return 0L
+        return runCatching {
+            val formatter = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).apply {
+                timeZone = TimeZone.getTimeZone("UTC")
+            }
+            formatter.parse(iso.trim())?.time ?: 0L
+        }.getOrDefault(0L)
     }
 
     @WorkerThread
@@ -240,6 +441,7 @@ class GitHubRepository @Inject constructor(
 
         val request = Request.Builder()
             .url(url)
+            .withOptionalGitHubAuth("github.com")
             .header("Accept", "application/atom+xml")
             .header("User-Agent", USER_AGENT)
             .build()
@@ -279,6 +481,7 @@ class GitHubRepository @Inject constructor(
 
         val request = Request.Builder()
             .url(httpUrl)
+            .withOptionalGitHubAuth(host)
             .header("Accept", Constants.JSON_MIME_TYPE)
             .header("User-Agent", USER_AGENT)
             .build()
@@ -313,10 +516,17 @@ class GitHubRepository @Inject constructor(
             ?.associateBy { it.packageName }
             .orEmpty()
 
+        val now = System.currentTimeMillis()
         val apps = catalog.apps
             .mapNotNull { app ->
                 val seed = seedByPackage[app.packageName] ?: return@mapNotNull null
                 if (!GitHubTvCatalogPolicy.isCurated(seed.packageName)) return@mapNotNull null
+                val effectiveReleaseTimestamp = if (allowRefreshedNotes && app.releaseTimestamp > 0L) {
+                    app.releaseTimestamp
+                } else {
+                    seed.releaseTimestamp
+                }
+                if (!isRecentRelease(effectiveReleaseTimestamp, now)) return@mapNotNull null
 
                 val technical = if (isTrustedTechnicalUpdate(app)) app else seed
                 app.copy(
@@ -352,6 +562,7 @@ class GitHubRepository @Inject constructor(
                     } else {
                         seed.releaseDate
                     },
+                    releaseTimestamp = effectiveReleaseTimestamp,
                     categories = seed.categories,
                     license = seed.license,
                     sourceUrl = seed.sourceUrl,
@@ -380,6 +591,17 @@ class GitHubRepository @Inject constructor(
 
         if (apps.size > MAX_CATALOG_APPS) throw IOException("GitHub catalog too large")
         return catalog.copy(updatedAt = catalog.updatedAt, apps = apps)
+    }
+
+    private fun isRecentRelease(timestamp: Long, now: Long = System.currentTimeMillis()): Boolean =
+        timestamp <= 0L || (now - timestamp) <= MAX_RELEASE_AGE_MS
+
+    private fun Request.Builder.withOptionalGitHubAuth(host: String): Request.Builder {
+        val token = getAuthToken()
+        if (token.isNotBlank() && (host == "api.github.com" || host == "github.com")) {
+            header("Authorization", "Bearer $token")
+        }
+        return this
     }
 
     private fun isTrustedTechnicalUpdate(app: GitHubApp): Boolean = app.versionCode > 0L &&

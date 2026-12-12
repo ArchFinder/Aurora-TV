@@ -50,7 +50,9 @@ data class FDroidApp(
     val minSdk: Int = 1,
     val targetSdk: Int = 0,
     val nativeCode: List<String> = emptyList(),
-    val isGame: Boolean = false
+    val isGame: Boolean = false,
+    val added: Long = 0L,
+    val heroUrl: String = ""
 )
 
 @Serializable
@@ -89,7 +91,8 @@ data class FDroidMetadata(
 data class FDroidVersion(
     val file: FDroidFile,
     val manifest: FDroidManifest = FDroidManifest(),
-    val antiFeatures: Map<String, JsonElement> = emptyMap()
+    val antiFeatures: Map<String, JsonElement> = emptyMap(),
+    val added: Long = 0L
 )
 
 @Serializable

@@ -29,6 +29,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
@@ -62,6 +63,7 @@ import com.aurora.extensions.browse
 import com.aurora.store.BuildConfig
 import com.aurora.store.R
 import com.aurora.store.compose.composable.AccountListItem
+import com.aurora.store.compose.composable.GitHubAuthKeyDialog
 import com.aurora.store.compose.composable.SectionHeader
 import com.aurora.store.compose.composable.TopAppBar
 import com.aurora.store.compose.navigation.Destination
@@ -85,7 +87,9 @@ fun AccountsScreen(
     val resources = LocalResources.current
     val activity = LocalActivity.current
     val accounts by viewModel.accounts.collectAsStateWithLifecycle()
+    val gitHubAuthConfigured by viewModel.gitHubAuthConfigured.collectAsStateWithLifecycle()
     var showAddSheet by remember { mutableStateOf(false) }
+    var showGitHubKeyDialog by remember { mutableStateOf(false) }
     var selectedAccount by remember { mutableStateOf<Account?>(null) }
     var accountToRemove by remember { mutableStateOf<Account?>(null) }
     var accountToSetDefault by remember { mutableStateOf<Account?>(null) }
@@ -169,13 +173,26 @@ fun AccountsScreen(
 
     ScreenContent(
         accounts = accounts,
+        gitHubAuthConfigured = gitHubAuthConfigured,
+        gitHubMaskedToken = if (gitHubAuthConfigured) viewModel.gitHubMaskedToken() else "",
         onAccountClick = { selectedAccount = it },
         onAddAccount = { showAddSheet = true },
+        onConfigureGitHubKey = { showGitHubKeyDialog = true },
         onRefreshAll = {
             isRefreshing = true
             viewModel.refreshAll(activity)
         }
     )
+
+    if (showGitHubKeyDialog) {
+        GitHubAuthKeyDialog(
+            hasExistingToken = gitHubAuthConfigured,
+            maskedToken = if (gitHubAuthConfigured) viewModel.gitHubMaskedToken() else "",
+            onDismiss = { showGitHubKeyDialog = false },
+            onVerifyAndSave = viewModel::verifyAndSaveGitHubKey,
+            onClear = viewModel::clearGitHubKey
+        )
+    }
 
     selectedAccount?.let { account ->
         AccountActionsSheet(
@@ -358,8 +375,11 @@ fun AccountsScreen(
 @Composable
 private fun ScreenContent(
     accounts: List<Account> = emptyList(),
+    gitHubAuthConfigured: Boolean = false,
+    gitHubMaskedToken: String = "",
     onAccountClick: (Account) -> Unit = {},
     onAddAccount: () -> Unit = {},
+    onConfigureGitHubKey: () -> Unit = {},
     onRefreshAll: () -> Unit = {}
 ) {
     Scaffold(
@@ -389,6 +409,34 @@ private fun ScreenContent(
                     AccountListItem(
                         account = account,
                         onClick = { onAccountClick(account) }
+                    )
+                }
+
+                item(key = "github_auth_key_section") {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(
+                            vertical = dimensionResource(R.dimen.spacing_small)
+                        )
+                    )
+                    ListItem(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(onClick = onConfigureGitHubKey),
+                        headlineContent = {
+                            Text(text = stringResource(R.string.title_github_auth_key))
+                        },
+                        supportingContent = {
+                            Text(
+                                text = if (gitHubAuthConfigured && gitHubMaskedToken.isNotBlank()) {
+                                    stringResource(
+                                        R.string.github_auth_key_configured,
+                                        gitHubMaskedToken
+                                    )
+                                } else {
+                                    stringResource(R.string.github_auth_key_not_set)
+                                }
+                            )
+                        }
                     )
                 }
             }

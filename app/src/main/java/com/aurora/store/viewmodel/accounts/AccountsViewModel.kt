@@ -10,6 +10,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.aurora.gplayapi.session.TokenType
 import com.aurora.store.data.AccountRepository
+import com.aurora.store.data.GitHubRepository
+import com.aurora.store.data.GitHubTokenVerificationResult
 import com.aurora.store.data.model.AccountType
 import com.aurora.store.data.providers.AuthProvider
 import com.aurora.store.data.providers.GoogleAccountTokenProvider
@@ -27,8 +29,20 @@ import kotlinx.coroutines.launch
 class AccountsViewModel @Inject constructor(
     val authProvider: AuthProvider,
     private val accountRepository: AccountRepository,
-    private val tokenProvider: GoogleAccountTokenProvider
+    private val tokenProvider: GoogleAccountTokenProvider,
+    private val gitHubRepository: GitHubRepository
 ) : ViewModel() {
+
+    val gitHubAuthConfigured = gitHubRepository.hasAuthToken
+
+    fun gitHubMaskedToken(): String = gitHubRepository.getMaskedAuthToken()
+
+    suspend fun verifyAndSaveGitHubKey(token: String): GitHubTokenVerificationResult =
+        gitHubRepository.verifyAndSaveAuthToken(token)
+
+    fun clearGitHubKey() {
+        gitHubRepository.clearAuthToken()
+    }
 
     val accounts = accountRepository.accounts
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())

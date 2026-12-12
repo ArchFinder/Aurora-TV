@@ -59,8 +59,8 @@ class AppPreviewProvider : PreviewParameterProvider<App> {
                 updatedOn = "Mar 17, 2025",
                 labeledRating = "4.3",
                 installs = 1000000000,
-                developerEmail = "rahul@auroraoss.com",
-                developerWebsite = "https://auroraoss.com/",
+                developerEmail = "support@github.com",
+                developerWebsite = "https://github.com/ArchFinder/Aurora-TV",
                 developerAddress = "330 N Midland Ave, Mumbai, India",
                 screenshots = MutableList(5) { Artwork(url = "$it") },
                 testingProgram = TestingProgram(
@@ -82,7 +82,7 @@ class AppPreviewProvider : PreviewParameterProvider<App> {
                     Manifest.permission.READ_EXTERNAL_STORAGE,
                     Manifest.permission.WRITE_EXTERNAL_STORAGE
                 ),
-                privacyPolicyUrl = "https://gitlab.com/AuroraOSS/AuroraStore/"
+                privacyPolicyUrl = "https://github.com/ArchFinder/Aurora-TV/blob/main/POLICY.md"
             )
         )
 }

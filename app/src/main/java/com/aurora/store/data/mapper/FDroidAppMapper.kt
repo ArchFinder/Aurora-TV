@@ -26,6 +26,7 @@ object FDroidAppMapper {
         versionName = entry.versionName,
         size = entry.size,
         iconArtwork = Artwork(url = entry.iconUrl),
+        coverArtwork = Artwork(url = entry.heroUrl),
         fileList = listOf(
             AppFile(
                 name = entry.apkUrl.substringAfterLast('/'),

@@ -75,6 +75,7 @@ fun TvMainScreen(
     val updateCount = updates?.size ?: 0
     val downloads by updatesViewModel.downloadsList.collectAsStateWithLifecycle()
     val account by moreViewModel.accountPresentation.collectAsStateWithLifecycle()
+    val gitHubAuthConfigured by moreViewModel.gitHubAuthConfigured.collectAsStateWithLifecycle()
     val appStyle = LocalAppStyle.current
 
     val accountLabel = if (account.isAnonymous) {
@@ -268,8 +269,12 @@ fun TvMainScreen(
                 accountIsAnonymous = account.isAnonymous,
                 updateCount = updateCount,
                 activeDownloadCount = downloads.count { !it.isFinished },
+                gitHubAuthConfigured = gitHubAuthConfigured,
+                gitHubMaskedToken = if (gitHubAuthConfigured) moreViewModel.gitHubMaskedToken() else "",
                 header = topBar,
                 onOpenUpdates = { selectedTab = 2 },
+                onVerifyAndSaveGitHubKey = moreViewModel::verifyAndSaveGitHubKey,
+                onClearGitHubKey = moreViewModel::clearGitHubKey,
                 onNavigateTo = ::handleNavigation
             )
 

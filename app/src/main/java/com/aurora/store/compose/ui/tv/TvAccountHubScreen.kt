@@ -46,10 +46,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aurora.store.R
+import com.aurora.store.compose.composable.GitHubAuthKeyDialog
 import com.aurora.store.compose.navigation.Destination
 import com.aurora.store.compose.theme.CorusRadius
 import com.aurora.store.compose.theme.CorusSpace
 import com.aurora.store.compose.theme.CorusType
+import com.aurora.store.data.GitHubTokenVerificationResult
 
 private val MenuItemShape = RoundedCornerShape(CorusRadius.SM)
 private val RightCardShape = RoundedCornerShape(CorusRadius.MD)
@@ -66,11 +68,18 @@ fun TvAccountHubScreen(
     accountIsAnonymous: Boolean,
     updateCount: Int,
     activeDownloadCount: Int,
+    gitHubAuthConfigured: Boolean = false,
+    gitHubMaskedToken: String = "",
     header: @Composable () -> Unit = {},
     onOpenUpdates: () -> Unit = {},
+    onVerifyAndSaveGitHubKey: suspend (String) -> GitHubTokenVerificationResult = {
+        GitHubTokenVerificationResult(valid = false)
+    },
+    onClearGitHubKey: () -> Unit = {},
     onNavigateTo: (Destination) -> Unit = {}
 ) {
     var selectedSection by remember { mutableIntStateOf(0) }
+    var showGitHubKeyDialog by remember { mutableStateOf(false) }
 
     Column(modifier = Modifier.fillMaxSize()) {
         header()
@@ -189,9 +198,28 @@ fun TvAccountHubScreen(
                         title = stringResource(R.string.title_blacklist_manager),
                         onClick = { onNavigateTo(Destination.Blacklist) }
                     )
+                    AccountDetailCard(
+                        title = stringResource(R.string.title_github_auth_key),
+                        subtitle = if (gitHubAuthConfigured && gitHubMaskedToken.isNotBlank()) {
+                            stringResource(R.string.github_auth_key_configured, gitHubMaskedToken)
+                        } else {
+                            stringResource(R.string.github_auth_key_not_set)
+                        },
+                        onClick = { showGitHubKeyDialog = true }
+                    )
                 }
             }
         }
+    }
+
+    if (showGitHubKeyDialog) {
+        GitHubAuthKeyDialog(
+            hasExistingToken = gitHubAuthConfigured,
+            maskedToken = gitHubMaskedToken,
+            onDismiss = { showGitHubKeyDialog = false },
+            onVerifyAndSave = onVerifyAndSaveGitHubKey,
+            onClear = onClearGitHubKey
+        )
     }
 }
 

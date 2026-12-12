@@ -8,6 +8,8 @@ package com.aurora.store.viewmodel.commons
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.aurora.store.data.AccountRepository
+import com.aurora.store.data.GitHubRepository
+import com.aurora.store.data.GitHubTokenVerificationResult
 import com.aurora.store.data.providers.AuthProvider
 import com.aurora.store.data.room.account.Account
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -19,8 +21,20 @@ import kotlinx.coroutines.flow.stateIn
 @HiltViewModel
 class MoreViewModel @Inject constructor(
     val authProvider: AuthProvider,
-    accountRepository: AccountRepository
+    accountRepository: AccountRepository,
+    private val gitHubRepository: GitHubRepository
 ) : ViewModel() {
+
+    val gitHubAuthConfigured = gitHubRepository.hasAuthToken
+
+    fun gitHubMaskedToken(): String = gitHubRepository.getMaskedAuthToken()
+
+    suspend fun verifyAndSaveGitHubKey(token: String): GitHubTokenVerificationResult =
+        gitHubRepository.verifyAndSaveAuthToken(token)
+
+    fun clearGitHubKey() {
+        gitHubRepository.clearAuthToken()
+    }
 
     data class AccountPresentation(
         val isAnonymous: Boolean,
