@@ -25,14 +25,15 @@ Aurora TV adapts [Aurora Store](https://gitlab.com/AuroraOSS/AuroraStore) for te
 ## Features
 
 - **10-Foot Play Store-Inspired TV Interface**
-  - Minimalist top bar with expandable focus pills (`Search`, `Apps`, `Games`, `Account`) and clean 16:9 landscape app banners that zoom smoothly with ambient glow and metadata on D-pad focus.
+  - Minimalist top bar with expandable focus pills (`Search`, `Apps`, `Games`, `FOSS`, `Account`) and clean 16:9 landscape app banners that zoom smoothly with ambient glow and metadata on D-pad focus.
+  - Dedicated **FOSS** tab displaying open-source Android TV apps sorted into category rows (`Launcher`, `Keyboard`, `App Store`, `Media Player`, streaming, utilities, and more) following [Awesome-Android-TV-FOSS-Apps](https://github.com/Generator/Awesome-Android-TV-FOSS-Apps).
   - Full-screen TV search (`Popular apps` rail + 4-column banner results), rich App Details pages, two-column **Account Hub** (`Updates`, `Downloads`, `On this device`, `Settings`), and 4-column `On this device` app management.
 - **Customizable Look & Styles**
   - Switch between themes under **Settings → Customization → Styles** — explore them for a hidden surprise!
 - **Multi-Source App Catalogs**
   - **Google Play Store:** Anonymous token dispenser or personal Google account login, curated Essential OTT & TV rails, categories, ratings, changelogs, and updates.
-  - **GitHub TV Apps:** Bundled and refreshable catalog (`github_catalog.json`) with release verification and direct APK installs/updates for open-source TV clients and launchers (such as TizenTube Cobalt, Elefin, Wholphin, Couch TV, Plume Launcher, Lounge Launcher, BitChord TV).
-  - **F-Droid TV Apps:** Curated TV-ready F-Droid catalog with ABI-aware APK selection.
+  - **GitHub TV Apps:** Bundled catalog (`github_catalog.json`) of 180+ curated Android TV apps sourced from [`topics/android-tv-apps`](https://github.com/topics/android-tv-apps) and [`Awesome-Android-TV-FOSS-Apps`](https://github.com/Generator/Awesome-Android-TV-FOSS-Apps), with SHA-256 / signer verification and direct APK installs/updates.
+  - **F-Droid TV Apps:** Curated TV-ready & FOSS F-Droid catalog with ABI-aware APK selection.
 - **Unified My Apps & Games**
   - Lists installed **Google Play**, **GitHub**, **F-Droid**, and sideloaded APKs side-by-side with local icons, APK sizes, update dates, sorting/filtering, and direct **Open** / **Uninstall** actions.
 - **Automatic Shizuku Setup**
@@ -87,6 +88,12 @@ Aurora TV adapts [Aurora Store](https://gitlab.com/AuroraOSS/AuroraStore) for te
       <sub><strong>Spoof Manager</strong> — Android TV device profiles</sub>
     </td>
   </tr>
+  <tr>
+    <td align="center" colspan="2">
+      <img src="screenshots/foss.png" alt="FOSS Tab" width="60%" /><br />
+      <sub><strong>FOSS Tab</strong> — Open-source TV apps sorted by category</sub>
+    </td>
+  </tr>
 </table>
 
 ---
@@ -106,10 +113,10 @@ You can import additional `.properties` profiles at runtime from **More → Spoo
 
 ## Download
 
-Download the latest signed release APK from [**GitHub Releases**](https://github.com/ArchFinder/Aurora-TV/releases/latest) (`Aurora-TV-v1.1.0.apk`, package ID `com.auroratv.store`), then install it directly on Android TV / Google TV or via ADB:
+Download the latest signed release APK from [**GitHub Releases**](https://github.com/ArchFinder/Aurora-TV/releases/latest) (`Aurora-TV-*.apk`, package ID `com.auroratv.store`), then install it directly on Android TV / Google TV or via ADB:
 
 ```bash
-adb install -r Aurora-TV-v1.1.0.apk
+adb install -r Aurora-TV-*.apk
 ```
 
 ---

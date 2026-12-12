@@ -85,6 +85,7 @@ enum class PlayStoreTvTab {
     SEARCH,
     APPS,
     GAMES,
+    FOSS,
     ACCOUNT
 }
 
@@ -105,6 +106,7 @@ fun PlayStoreTopBar(
     onSearchClick: () -> Unit = {},
     onAppsClick: () -> Unit = {},
     onGamesClick: () -> Unit = {},
+    onFossClick: () -> Unit = {},
     onAccountClick: () -> Unit = {}
 ) {
     val appStyle = LocalAppStyle.current
@@ -186,6 +188,13 @@ fun PlayStoreTopBar(
                 selected = activeTab == PlayStoreTvTab.GAMES,
                 expanded = navBarHasFocus,
                 onClick = onGamesClick
+            )
+            PlayStoreTopIconButton(
+                iconRes = R.drawable.ic_foss,
+                labelRes = R.string.title_foss,
+                selected = activeTab == PlayStoreTvTab.FOSS,
+                expanded = navBarHasFocus,
+                onClick = onFossClick
             )
             PlayStoreTopAvatarButton(
                 label = accountLabel,

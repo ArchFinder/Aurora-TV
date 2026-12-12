@@ -50,6 +50,7 @@ class FDroidRepository @Inject constructor(
         private const val MAX_CATALOG_AGE_MS = 3L * 24L * 60L * 60L * 1000L
         private const val CATALOG_FILE = "fdroid_catalog.json"
         private const val CATALOG_TMP_FILE = "fdroid_catalog.json.tmp"
+        private const val LEGACY_SEARCH_CATALOG_FILE = "fdroid_search_catalog.json"
         private const val INDEX_TMP_FILE = "fdroid_index.json.tmp"
     }
 
@@ -104,6 +105,7 @@ class FDroidRepository @Inject constructor(
     }
 
     suspend fun loadCached() = withContext(Dispatchers.IO) {
+        File(context.filesDir, LEGACY_SEARCH_CATALOG_FILE).takeIf { it.exists() }?.delete()
         if (!catalogFile.exists()) return@withContext
         runCatching {
             cacheJson.decodeFromString<FDroidCatalog>(catalogFile.readText())

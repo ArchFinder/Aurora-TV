@@ -50,5 +50,7 @@ data class GitHubApp(
     val assetName: String = "",
     val minSdk: Int = 21,
     val targetSdk: Int = 0,
-    val isGame: Boolean = false
+    val isGame: Boolean = false,
+    val fossCategory: String = "",
+    val fossOrder: Int = Int.MAX_VALUE
 )

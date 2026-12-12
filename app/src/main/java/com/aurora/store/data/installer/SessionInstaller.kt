@@ -209,17 +209,30 @@ class SessionInstaller @Inject constructor(
         val resolvedPackageName = sharedLibPkgName.ifBlank { packageName }
 
         // Size hint lets the system reserve space (and evict its cache) for the staged copy.
-        val totalSize = runCatching {
-            getFiles(packageName, versionCode, sharedLibPkgName).sumOf { it.length() }
-        }.getOrDefault(0L)
+        val stagedFiles = runCatching {
+            getFiles(packageName, versionCode, sharedLibPkgName)
+        }.getOrDefault(emptyList())
+        val totalSize = stagedFiles.sumOf { it.length() }
+        val sessionPkgName = if (sharedLibPkgName.isBlank()) {
+            stagedFiles.firstOrNull { it.extension.equals("apk", ignoreCase = true) }
+                ?.let { apk ->
+                    runCatching {
+                        context.packageManager.getPackageArchiveInfo(apk.absolutePath, 0)?.packageName
+                    }.getOrNull()
+                }
+                ?.takeIf { it.isNotBlank() }
+                ?: resolvedPackageName
+        } else {
+            resolvedPackageName
+        }
 
-        val sessionParams = buildSessionParams(resolvedPackageName, totalSize)
+        val sessionParams = buildSessionParams(sessionPkgName, totalSize)
         val sessionId = packageInstaller.createSession(sessionParams)
         val session = packageInstaller.openSession(sessionId)
 
         return try {
             Log.i(TAG, "Writing splits to session for $packageName")
-            getFiles(packageName, versionCode, sharedLibPkgName).forEach { file ->
+            stagedFiles.forEach { file ->
                 file.inputStream().use { input ->
                     session.openWrite(
                         "${resolvedPackageName}_${file.name}",

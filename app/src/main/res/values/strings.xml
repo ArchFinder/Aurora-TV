@@ -367,6 +367,8 @@
     <string name="home_top_controller_games">Top controller games</string>
     <string name="corus_fdroid_apps">F-Droid TV apps</string>
     <string name="corus_github_apps">GitHub TV apps</string>
+    <string name="title_foss">"FOSS"</string>
+    <string name="corus_foss_empty">No FOSS TV apps available right now.</string>
     <string name="corus_browse_categories">Browse categories</string>
     <string name="corus_open_details">Open details</string>
     <string name="corus_installed">Installed</string>

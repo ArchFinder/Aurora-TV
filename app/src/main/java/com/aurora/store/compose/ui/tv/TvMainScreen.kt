@@ -97,7 +97,7 @@ fun TvMainScreen(
 
     val coroutineScope = rememberCoroutineScope()
     var selectedTab by rememberSaveable {
-        mutableIntStateOf(initialTab.coerceIn(0, 3))
+        mutableIntStateOf(initialTab.coerceIn(0, 4))
     }
 
     BackHandler(enabled = selectedTab > 0) {
@@ -174,6 +174,7 @@ fun TvMainScreen(
     val activePlayStoreTab = when (selectedTab) {
         1 -> PlayStoreTvTab.GAMES
         3 -> PlayStoreTvTab.ACCOUNT
+        4 -> PlayStoreTvTab.FOSS
         else -> PlayStoreTvTab.APPS
     }
 
@@ -186,6 +187,7 @@ fun TvMainScreen(
             onSearchClick = { onNavigateTo(Destination.Search) },
             onAppsClick = { selectedTab = 0 },
             onGamesClick = { selectedTab = 1 },
+            onFossClick = { selectedTab = 4 },
             onAccountClick = { selectedTab = 3 }
         )
     }
@@ -268,6 +270,11 @@ fun TvMainScreen(
                 activeDownloadCount = downloads.count { !it.isFinished },
                 header = topBar,
                 onOpenUpdates = { selectedTab = 2 },
+                onNavigateTo = ::handleNavigation
+            )
+
+            4 -> TvFossScreen(
+                header = topBar,
                 onNavigateTo = ::handleNavigation
             )
         }

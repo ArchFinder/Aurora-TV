@@ -49,9 +49,9 @@ class GitHubRepository @Inject constructor(
         const val DEFAULT_CATALOG_URL = GitHubDefaults.DEFAULT_CATALOG_URL
         private const val MAX_CATALOG_AGE_MS = 6L * 60L * 60L * 1000L
         private const val REFRESH_COOLDOWN_MS = 30L * 60L * 1000L
-        private const val MAX_CATALOG_CHARS = 256 * 1024
+        private const val MAX_CATALOG_CHARS = 2 * 1024 * 1024
         private const val MAX_FEED_CHARS = 512 * 1024
-        private const val MAX_CATALOG_APPS = 50
+        private const val MAX_CATALOG_APPS = 250
         private const val MAX_APK_SIZE = 512L * 1024L * 1024L
         private const val MAX_FEED_ENTRIES = 5
         private const val MAX_CHANGELOG_CHARS = 3000
@@ -68,7 +68,7 @@ class GitHubRepository @Inject constructor(
             "gist.githubusercontent.com",
             "objects.githubusercontent.com"
         )
-        private val APK_HOSTS = CATALOG_HOSTS + "githubusercontent.com"
+        private val APK_HOSTS = CATALOG_HOSTS + "githubusercontent.com" + "release-assets.githubusercontent.com"
     }
 
     private val catalogFile = File(context.filesDir, CATALOG_FILE)
@@ -134,9 +134,17 @@ class GitHubRepository @Inject constructor(
             return@withContext
         }
         runCatching {
-            cacheJson.decodeFromString<GitHubCatalog>(catalogFile.readText())
+            val cached = cacheJson.decodeFromString<GitHubCatalog>(catalogFile.readText())
+            val seed = rawSeedCatalog()
+            if (cached.apps.size < seed.apps.size) {
+                val cachedByPkg = cached.apps.associateBy { it.packageName }
+                val merged = seed.apps.map { seedApp -> cachedByPkg[seedApp.packageName] ?: seedApp }
+                sanitized(cached.copy(apps = merged), allowRefreshedNotes = true)
+            } else {
+                sanitized(cached, allowRefreshedNotes = true)
+            }
         }.onSuccess { cached ->
-            _catalog.value = sanitized(cached, allowRefreshedNotes = true)
+            _catalog.value = cached
         }.onFailure {
             catalogFile.delete()
             loadSeed()
@@ -186,12 +194,15 @@ class GitHubRepository @Inject constructor(
     private fun loadSeed() {
         runCatching(::rawSeedCatalog)
             .onSuccess { seed -> _catalog.value = seedCatalog(seed) }
-            .onFailure { _catalog.value = GitHubCatalog() }
+            .onFailure { error ->
+                android.util.Log.e("GitHubRepository", "Failed to load seed catalog", error)
+                _catalog.value = GitHubCatalog()
+            }
     }
 
     private fun rawSeedCatalog(): GitHubCatalog =
         context.assets.open(GitHubDefaults.SEED_CATALOG_FILE).bufferedReader().use { reader ->
-            cacheJson.decodeFromString<GitHubCatalog>(reader.readText())
+            cacheJson.decodeFromString<GitHubCatalog>(reader.readText().trimStart('\uFEFF'))
         }
 
     private fun seedCatalog(seed: GitHubCatalog = rawSeedCatalog()): GitHubCatalog = sanitized(seed)
@@ -199,7 +210,10 @@ class GitHubRepository @Inject constructor(
     @WorkerThread
     private fun refreshReleaseNotes(base: GitHubCatalog, seed: GitHubCatalog): GitHubCatalog {
         val seedByPackage = seed.apps.associateBy { it.packageName }
+        // Avoid firing 150+ unauthenticated Atom requests on startup; refresh top entries only
+        val refreshTargets = base.apps.take(15).mapTo(hashSetOf()) { it.packageName }
         val apps = base.apps.map { app ->
+            if (app.packageName !in refreshTargets) return@map app
             val seedApp = seedByPackage[app.packageName] ?: return@map app
             val tag = app.releaseTag.ifBlank { seedApp.releaseTag }
             if (tag.isBlank() || seedApp.repository.isBlank()) return@map app
@@ -356,7 +370,9 @@ class GitHubRepository @Inject constructor(
                     assetName = technical.assetName.ifBlank { seed.assetName }.take(120),
                     minSdk = seed.minSdk,
                     targetSdk = seed.targetSdk,
-                    isGame = seed.isGame
+                    isGame = seed.isGame,
+                    fossCategory = seed.fossCategory,
+                    fossOrder = seed.fossOrder
                 )
             }
             .distinctBy { it.packageName }

@@ -1,0 +1,14 @@
+<!--
+  ~ SPDX-FileCopyrightText: 2026 Aurora OSS (TV adaptation)
+  ~ SPDX-License-Identifier: GPL-3.0-or-later
+  -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:tint="?attr/colorControlNormal"
+    android:viewportWidth="960"
+    android:viewportHeight="960">
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M320,720L80,480L320,240L377,297L194,480L377,663L320,720ZM640,720L583,663L766,480L583,297L640,240L880,480L640,720ZM430,800L358,778L530,160L602,182L430,800Z" />
+</vector>

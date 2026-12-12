@@ -24,16 +24,11 @@ import com.aurora.gplayapi.model.BundleCursor
 import com.aurora.gplayapi.model.StreamBundle
 import com.aurora.gplayapi.web.WebPlayClient
 import com.aurora.store.AuroraApp
-import com.aurora.store.data.FDroidRepository
-import com.aurora.store.data.GitHubRepository
 import com.aurora.store.data.PageResult
 import com.aurora.store.data.event.AuthEvent
-import com.aurora.store.data.mapper.FDroidAppMapper
-import com.aurora.store.data.mapper.GitHubAppMapper
 import com.aurora.store.data.model.SearchFilter
 import com.aurora.store.data.paging.GenericPagingSource.Companion.manualPager
 import com.aurora.store.data.providers.AuthProvider
-import com.aurora.store.util.PackageUtil
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -50,12 +45,10 @@ import kotlinx.coroutines.launch
 
 @HiltViewModel
 class SearchViewModel @Inject constructor(
-    @ApplicationContext private val context: Context,
+    @Suppress("UNUSED_PARAMETER") @ApplicationContext context: Context,
     val authProvider: AuthProvider,
     private val webPlayClient: WebPlayClient,
-    private val playClient: PlayClient,
-    private val fdroidRepository: FDroidRepository,
-    private val githubRepository: GitHubRepository
+    private val playClient: PlayClient
 ) : ViewModel() {
 
     private val _suggestions = MutableStateFlow<List<SearchSuggestion>>(emptyList())
@@ -95,17 +88,10 @@ class SearchViewModel @Inject constructor(
                 cursor = bundle?.next
                 val apps = bundle?.flatApps() ?: emptyList()
                 val exactMatch = if (page == 1) appForPackageName(query.trim()) else null
-                val directMatches = if (page == 1 && PackageUtil.isTv(context)) {
-                    directCatalogMatches(query.trim())
-                } else {
-                    emptyList()
-                }
-                val combined = buildList {
+                buildList {
                     if (exactMatch != null) add(exactMatch)
-                    addAll(directMatches)
                     addAll(apps)
                 }.distinctBy { it.packageName }
-                combined
             } catch (exception: PlayException.Unauthorized) {
                 Log.w(TAG, "Search returned ${exception.code}, redirecting to Splash")
                 AuroraApp.events.send(AuthEvent.SessionExpired())
@@ -116,44 +102,6 @@ class SearchViewModel @Inject constructor(
             .cachedIn(viewModelScope)
             .onEach { _apps.value = it }
             .launchIn(viewModelScope)
-    }
-
-    private suspend fun directCatalogMatches(query: String): List<App> {
-        val needle = query.lowercase()
-        if (needle.isBlank()) return emptyList()
-
-        runCatching {
-            githubRepository.ensureLoaded()
-            fdroidRepository.ensureLoaded()
-        }
-
-        val githubMatches = if (githubRepository.enabled.value) {
-            githubRepository.catalog.value.apps
-                .filter { app ->
-                    app.displayName.contains(needle, ignoreCase = true) ||
-                        app.packageName.contains(needle, ignoreCase = true) ||
-                        app.summary.contains(needle, ignoreCase = true) ||
-                        app.developerName.contains(needle, ignoreCase = true)
-                }
-                .map(GitHubAppMapper::toApp)
-        } else {
-            emptyList()
-        }
-
-        val fdroidMatches = if (fdroidRepository.enabled.value) {
-            fdroidRepository.catalog.value.apps
-                .filter { app ->
-                    app.displayName.contains(needle, ignoreCase = true) ||
-                        app.packageName.contains(needle, ignoreCase = true) ||
-                        app.summary.contains(needle, ignoreCase = true) ||
-                        app.developerName.contains(needle, ignoreCase = true)
-                }
-                .map(FDroidAppMapper::toApp)
-        } else {
-            emptyList()
-        }
-
-        return (githubMatches + fdroidMatches).distinctBy { it.packageName }
     }
 
     private suspend fun appForPackageName(query: String): App? {
